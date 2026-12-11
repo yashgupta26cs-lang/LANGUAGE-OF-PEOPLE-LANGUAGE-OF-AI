@@ -24,7 +24,7 @@ The included `render.yaml` publishes the repo root as a static site with no buil
 
 ## How it works
 
-1. **Home**: a short explanation, the sign guide, and one button: **Let's Start**.
+1. **Home**: a short explanation, an animated 3D hand that acts out signs, and one button: **Let's Start**. The sign guide opens from the top-right button.
 2. **Live translator**: one tap opens the camera. Show a sign, hold it still for a moment (a soft progress bar fills), and it is spoken aloud. Their spoken reply appears as large live text.
 
 Everything else sits in a quiet **Tools** drawer (a bottom sheet on phones, a side panel on desktop):
@@ -65,6 +65,7 @@ Everything runs on your device. Video, audio and custom signs never leave it. Th
 | `styles.css` | Calm, warm theme for phone and desktop |
 | `app.js` | Screens, drawer, camera/mic/location, MediaPipe runner, speech in and out, sentence builder, SOS |
 | `gestures.js` | Wrist-relative normalized landmark math, 10-sign classifier, hold-to-confirm stabilizer |
+| `hero3d.js` | Decorative 3D hand on the home screen (Three.js, loads after the page; optional) |
 | `trainer.js` | "Teach Any Sign" KNN trainer with localStorage and JSON import/export |
 
 ## Run locally

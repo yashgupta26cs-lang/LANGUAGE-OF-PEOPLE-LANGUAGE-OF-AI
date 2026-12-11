@@ -32,7 +32,7 @@
     detLabel: $('detLabel'), detSource: $('detSource'), holdProgress: $('holdProgress'), holdBar: $('holdBar'),
     spokenText: $('spokenText'), replyText: $('replyText'), replyInterim: $('replyInterim'), micNotice: $('micNotice'),
     screenHome: $('screenHome'), screenApp: $('screenApp'), btnStart: $('btnStart'), btnHome: $('btnHome'),
-    btnGuideMore: $('btnGuideMore'), homeGuide: $('homeGuide'), btnCameraInline: $('btnCameraInline'),
+    btnCameraInline: $('btnCameraInline'),
     stageMessage: $('stageMessage'), drawer: $('drawer'), scrim: $('scrim'), btnDrawerClose: $('btnDrawerClose'),
     tabQuick: $('tabQuick'), tabTeach: $('tabTeach'), tabGuide: $('tabGuide'), tabVoice: $('tabVoice'),
     panelQuick: $('panelQuick'), panelTeach: $('panelTeach'), panelGuide: $('panelGuide'), panelVoice: $('panelVoice'),
@@ -916,7 +916,7 @@
     fist: '✊', ok: '👌', call_me: '🤙', ily: '🤟', both_open: '🙌'
   };
   function renderBuiltins() {
-    [el.builtinList, el.homeGuide].forEach(function (list) {
+    [el.builtinList].forEach(function (list) {
       list.innerHTML = '';
       G.BUILTIN.forEach(function (s) {
         var li = document.createElement('li');
@@ -939,11 +939,6 @@
       });
     });
   }
-  el.btnGuideMore.addEventListener('click', function () {
-    var collapsed = el.homeGuide.classList.toggle('collapsed');
-    el.btnGuideMore.textContent = collapsed ? 'Show all 10' : 'Show fewer';
-    el.btnGuideMore.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-  });
 
   el.btnCamera.addEventListener('click', function () { if (state.camOn) stopCamera(); else startCamera(); });
   el.btnFlip.addEventListener('click', flipCamera);
