@@ -8,6 +8,12 @@ A real-time **sign language to speech** and **two-way accessibility bridge** tha
 
 Open it on your phone, tap **CAMERA**, and sign.
 
+**Deploy your own copy on Render (free static site):**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yashgupta26cs-lang/LANGUAGE-OF-PEOPLE-LANGUAGE-OF-AI)
+
+The included `render.yaml` publishes the repo root as a static site with no build step.
+
 ## What it does
 
 | Direction | How |
