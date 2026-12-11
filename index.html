@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="ALL-LANGUAGE-AI: real-time sign language to speech and two-way accessibility bridge. Runs fully in your browser.">
+  <title>ALL-LANGUAGE-AI — LANGUAGE OF PEOPLE = LANGUAGE OF AI</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23000%27/%3E%3Crect x=%273%27 y=%273%27 width=%2710%27 height=%2710%27 fill=%27%23FFD600%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to app</a>
+
+  <header class="brand">
+    <h1>ALL-LANGUAGE-AI</h1>
+    <p class="tagline">LANGUAGE OF PEOPLE = LANGUAGE OF AI</p>
+  </header>
+
+  <nav class="sensor-bar" aria-label="Sensor controls">
+    <button type="button" id="btnCamera" class="sensor" aria-pressed="false">
+      <span class="dot" aria-hidden="true"></span>CAMERA <span class="state" id="camState">OFF</span>
+    </button>
+    <button type="button" id="btnFlip" class="sensor-aux" aria-label="Flip between front and rear camera">FLIP CAM</button>
+    <button type="button" id="btnMic" class="sensor" aria-pressed="false">
+      <span class="dot" aria-hidden="true"></span>MIC <span class="state" id="micState">OFF</span>
+    </button>
+    <button type="button" id="btnLocation" class="sensor" aria-pressed="false">
+      <span class="dot" aria-hidden="true"></span>LOCATION <span class="state" id="locState">OFF</span>
+    </button>
+    <button type="button" id="btnStopAll" class="danger">STOP ALL</button>
+  </nav>
+
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <main id="main" class="layout">
+    <section class="col-live" aria-label="Camera and live output">
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="frame-box" aria-hidden="true"></div>
+          <div class="stage-off" id="stageOff">CAMERA OFF<br><span>TAP CAMERA TO START SIGNING</span></div>
+          <div class="badge badge-model" id="modelBadge">MODEL: IDLE</div>
+          <div class="badge badge-hand" id="handStatus" role="status" aria-live="polite">NO HAND DETECTED</div>
+        </div>
+      </div>
+
+      <div class="hold">
+        <div class="hold-row">
+          <span class="hold-label" id="detLabel">—</span>
+          <span class="hold-source" id="detSource"></span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Hold to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="holdProgress">
+          <div class="bar" id="holdBar"></div>
+        </div>
+      </div>
+
+      <div class="output">
+        <section class="out-box out-spoken" aria-labelledby="spokenHeading">
+          <h2 id="spokenHeading">SPOKEN</h2>
+          <p id="spokenText" class="big" aria-live="polite">—</p>
+        </section>
+        <section class="out-box out-reply" aria-labelledby="replyHeading">
+          <h2 id="replyHeading">THEIR REPLY</h2>
+          <p id="replyText" class="big" aria-live="polite">Turn MIC on to show what they say.</p>
+          <p id="replyInterim" class="interim"></p>
+          <p id="micNotice" class="inline-notice" hidden></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="col-panels" aria-label="Modes">
+      <div class="tabs" role="tablist" aria-label="App modes">
+        <button type="button" role="tab" id="tabLive" aria-controls="panelLive" aria-selected="true">LIVE TRANSLATOR</button>
+        <button type="button" role="tab" id="tabTeach" aria-controls="panelTeach" aria-selected="false" tabindex="-1">TEACH ANY SIGN</button>
+        <button type="button" role="tab" id="tabQuick" aria-controls="panelQuick" aria-selected="false" tabindex="-1">QUICK SPEAK</button>
+      </div>
+
+      <!-- LIVE TRANSLATOR -->
+      <div class="panel" role="tabpanel" id="panelLive" aria-labelledby="tabLive">
+        <div class="card">
+          <h3>SENTENCE</h3>
+          <p id="sentenceText" class="sentence" aria-live="polite">Confirmed signs appear here.</p>
+          <div class="btn-row">
+            <button type="button" id="btnSpeakAll" class="btn primary">SPEAK ALL</button>
+            <button type="button" id="btnRepeat" class="btn">REPEAT LAST</button>
+            <button type="button" id="btnClear" class="btn">CLEAR</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>VOICE</h3>
+          <div class="toggle" role="group" aria-label="Output mode">
+            <button type="button" id="modeAuto" class="btn" aria-pressed="true">AUTO-SPEAK</button>
+            <button type="button" id="modeSentence" class="btn" aria-pressed="false">SENTENCE MODE</button>
+          </div>
+          <label class="field" for="voiceSelect">SPOKEN VOICE
+            <select id="voiceSelect"><option value="">Loading voices…</option></select>
+          </label>
+          <label class="field" for="rateRange">SPEECH RATE <span id="rateValue">1.00x</span>
+            <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1">
+          </label>
+          <label class="field" for="langSelect">REPLY LANGUAGE (MIC)
+            <select id="langSelect">
+              <option value="en-IN">English (India) — en-IN</option>
+              <option value="hi-IN">Hindi — hi-IN</option>
+              <option value="kn-IN">Kannada — kn-IN</option>
+              <option value="ta-IN">Tamil — ta-IN</option>
+              <option value="te-IN">Telugu — te-IN</option>
+              <option value="ml-IN">Malayalam — ml-IN</option>
+              <option value="mr-IN">Marathi — mr-IN</option>
+              <option value="bn-IN">Bengali — bn-IN</option>
+              <option value="gu-IN">Gujarati — gu-IN</option>
+              <option value="pa-IN">Punjabi — pa-IN</option>
+              <option value="en-US">English (US) — en-US</option>
+              <option value="en-GB">English (UK) — en-GB</option>
+              <option value="es-ES">Spanish — es-ES</option>
+              <option value="fr-FR">French — fr-FR</option>
+              <option value="de-DE">German — de-DE</option>
+              <option value="it-IT">Italian — it-IT</option>
+              <option value="pt-BR">Portuguese (Brazil) — pt-BR</option>
+              <option value="ar-SA">Arabic — ar-SA</option>
+              <option value="zh-CN">Chinese — zh-CN</option>
+              <option value="ja-JP">Japanese — ja-JP</option>
+            </select>
+          </label>
+          <p id="locInfo" class="small">LOCATION OFF. Tap LOCATION to suggest a voice for your region.</p>
+        </div>
+
+        <div class="card">
+          <h3>BUILT-IN SIGNS</h3>
+          <ol id="builtinList" class="sign-ref"></ol>
+        </div>
+      </div>
+
+      <!-- TEACH ANY SIGN -->
+      <div class="panel" role="tabpanel" id="panelTeach" aria-labelledby="tabTeach" hidden>
+        <div class="card">
+          <h3>TEACH A NEW SIGN</h3>
+          <p class="small">Any sign language, any spoken language. Type the phrase, press capture, then hold your 1-hand or 2-hand sign in the camera frame.</p>
+          <label class="field" for="teachPhrase">PHRASE TO SPEAK
+            <input type="text" id="teachPhrase" maxlength="300" autocomplete="off" placeholder="e.g. नमस्ते / ನಮಸ್ಕಾರ / Where is the bus?">
+          </label>
+          <button type="button" id="btnCapture" class="btn primary wide">CAPTURE SIGN (10 SAMPLES)</button>
+          <div class="progress" role="progressbar" aria-label="Capture progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="captureProgress">
+            <div class="bar" id="captureBar"></div>
+          </div>
+          <p id="captureStatus" class="small" aria-live="polite">Camera must be ON.</p>
+        </div>
+
+        <div class="card">
+          <h3>MY SIGNS <span id="customCount">(0)</span></h3>
+          <ul id="customList" class="custom-list"></ul>
+          <div class="btn-row">
+            <button type="button" id="btnExport" class="btn">EXPORT JSON</button>
+            <button type="button" id="btnImport" class="btn">IMPORT JSON</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK SPEAK -->
+      <div class="panel" role="tabpanel" id="panelQuick" aria-labelledby="tabQuick" hidden>
+        <div class="quick-grid" id="quickGrid">
+          <button type="button" class="quick" data-say="I cannot speak, please listen to this phone">I cannot speak, please listen to this phone</button>
+          <button type="button" class="quick" data-say="Please help me">Please help me</button>
+          <button type="button" class="quick" data-say="I need water">I need water</button>
+          <button type="button" class="quick" data-say="Call emergency services">Call emergency services</button>
+          <button type="button" class="quick" data-say="Please speak clearly, I am reading captions">Please speak clearly, I am reading captions</button>
+          <button type="button" class="quick" data-say="Thank you">Thank you</button>
+          <button type="button" id="btnSOS" class="quick sos">SOS SPEAK LOCATION<span id="sosState" class="sos-state">LOCATION OFF</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Runs 100% in your browser. Video, audio and location never leave this device (except an optional address lookup on OpenStreetMap when LOCATION is ON).</p>
+  </footer>
+
+  <script src="gestures.js" defer></script>
+  <script src="trainer.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
