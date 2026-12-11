@@ -4,7 +4,7 @@
 
 A real-time **sign language to speech** and **two-way accessibility bridge** that runs entirely in the browser on smartphones and laptops. No install, no login, no backend, no build step.
 
-**Live app:** https://yashgupta26cs-lang.github.io/LANGUAGE-OF-PEOPLE-LANGUAGE-OF-AI/
+**Live app:** https://all-language-ai.onrender.com/
 
 Open it on your phone, tap **CAMERA**, and sign.
 
