@@ -22,30 +22,36 @@ The included `render.yaml` publishes the repo root as a static site with no buil
 | Hearing / blind person → signer | **MIC** turns their spoken reply into large live captions under **THEIR REPLY**. |
 | Non-signer who cannot speak | **QUICK SPEAK** board of big tap-to-speak phrases, plus a red **SOS SPEAK LOCATION** button. |
 
-## Features
+## How it works
 
-- **Top sensor bar** with live ON/OFF status for **CAMERA** (with **FLIP CAM** for front/rear), **MIC**, **LOCATION**, and a red **STOP ALL** kill switch that stops every camera track, speech recognition, speech output and location.
-- **Hand tracking**: 21-point skeleton drawn over the video, mirrored for the front camera only, with `NO HAND DETECTED` / `HOLD STEADY` / `CONFIRMED` status.
-- **Hold-to-confirm**: a sign must be held for 850 ms (yellow progress bar) before it is spoken, with a 2 s cooldown before the same sign can repeat.
-- **10 built-in signs**
+1. **Home**: a short explanation, the sign guide, and one button: **Let's Start**.
+2. **Live translator**: one tap opens the camera. Show a sign, hold it still for a moment (a soft progress bar fills), and it is spoken aloud. Their spoken reply appears as large live text.
 
-  | Sign | Speaks |
-  |---|---|
-  | Open palm | Hello |
-  | Thumbs up | Yes |
-  | Thumbs down | No |
-  | Peace / V | I need water |
-  | Index finger up | Please wait |
-  | Closed fist | Please help me |
-  | OK sign | I am okay |
-  | Call-me (thumb + pinky) | Please call someone |
-  | I-love-you (thumb + index + pinky) | Thank you |
-  | Both hands open | Stop, please listen |
+Everything else sits in a quiet **Tools** drawer (a bottom sheet on phones, a side panel on desktop):
 
-- **TEACH ANY SIGN**: type a phrase in any language or script (English, हिन्दी, ಕನ್ನಡ, தமிழ், Español…), press **CAPTURE SIGN (10 SAMPLES)**, and hold any 1-hand or 2-hand sign (ISL, ASL, regional or home signs). Custom signs are matched with a KNN classifier before the built-in ones, saved in `localStorage`, and can be shared with **EXPORT JSON** / **IMPORT JSON**.
-- **Voice controls**: any installed voice, speech rate 0.7x–1.4x, **AUTO-SPEAK** or **SENTENCE MODE**, and a sentence builder with **SPEAK ALL**, **REPEAT LAST** and **CLEAR**.
-- **LOCATION** (only when tapped) suggests a matching voice and caption language for your region (for example `kn-IN` in Karnataka, `hi-IN` in North India) and arms **SOS SPEAK LOCATION**, which speaks "Emergency, I need help" followed by your area and coordinates.
-- **Accessible by design**: pure black / white high contrast, yellow for detection and focus, green for live sensors, red for STOP ALL and SOS, square corners everywhere, large tap targets, and no UI sound effects. The only audio is intentional speech.
+- **Quick speak**: big tap-to-speak phrases, plus **SOS · Speak my location**.
+- **Teach a sign**: type a phrase in any language or script (English, हिन्दी, ಕನ್ನಡ, தமிழ், Español…), tap **Capture sign**, and hold any 1-hand or 2-hand sign (ISL, ASL, regional or home signs). Saved on the device, with Export / Import to share sign packs.
+- **Sign guide**: the 10 built-in signs.
+- **Voice**: voice and speed, caption language, "speak right away" or "build a sentence".
+
+The top bar has **Home**, one-tap **Camera** (with a flip button on phones), **Mic** and **Location** toggles, and a red **Stop** that turns everything off.
+
+### Built-in signs
+
+| Sign | Speaks |
+|---|---|
+| ✋ Open palm | Hello |
+| 👍 Thumbs up | Yes |
+| 👎 Thumbs down | No |
+| ✌️ Peace / V | I need water |
+| ☝️ Index finger up | Please wait |
+| ✊ Closed fist | Please help me |
+| 👌 OK sign | I am okay |
+| 🤙 Call-me | Please call someone |
+| 🤟 I-love-you | Thank you |
+| 🙌 Both hands open | Stop, please listen |
+
+A sign must be held for 850 ms before it is spoken, with a 2 s pause before the same sign repeats. Custom signs are checked before the built-in ones. The only sound the app makes is the spoken voice.
 
 ## Privacy
 
@@ -55,9 +61,9 @@ Everything runs on your device. Video, audio and custom signs never leave it. Th
 
 | File | Purpose |
 |---|---|
-| `index.html` | Semantic, accessible, mobile-first markup |
-| `styles.css` | High-contrast industrial theme (`border-radius: 0` everywhere) |
-| `app.js` | Sensor lifecycle, MediaPipe runner, TTS/STT, sentence builder, SOS, tabs |
+| `index.html` | Home screen, live translator screen and tools drawer |
+| `styles.css` | Calm, warm theme for phone and desktop |
+| `app.js` | Screens, drawer, camera/mic/location, MediaPipe runner, speech in and out, sentence builder, SOS |
 | `gestures.js` | Wrist-relative normalized landmark math, 10-sign classifier, hold-to-confirm stabilizer |
 | `trainer.js` | "Teach Any Sign" KNN trainer with localStorage and JSON import/export |
 

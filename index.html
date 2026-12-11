@@ -3,165 +3,170 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="ALL-LANGUAGE-AI: real-time sign language to speech and two-way accessibility bridge. Runs fully in your browser.">
+  <meta name="theme-color" content="#FFF6EE">
+  <meta name="description" content="ALL-LANGUAGE-AI turns sign language into spoken voice, and spoken replies into live text. Free, private, runs in your browser.">
   <title>ALL-LANGUAGE-AI — LANGUAGE OF PEOPLE = LANGUAGE OF AI</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23000%27/%3E%3Crect x=%273%27 y=%273%27 width=%2710%27 height=%2710%27 fill=%27%23FFD600%27/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234F46E5%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23FFB38A%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to app</a>
+  <!-- Reusable line icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M15 10l4.5-2.5v9L15 14M4 7h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v7.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3.3 15a1.6 1.6 0 0 1 2.4-2.1L8 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
 
-  <header class="brand">
-    <h1>ALL-LANGUAGE-AI</h1>
-    <p class="tagline">LANGUAGE OF PEOPLE = LANGUAGE OF AI</p>
-  </header>
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="notice" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <nav class="sensor-bar" aria-label="Sensor controls">
-    <button type="button" id="btnCamera" class="sensor" aria-pressed="false">
-      <span class="dot" aria-hidden="true"></span>CAMERA <span class="state" id="camState">OFF</span>
-    </button>
-    <button type="button" id="btnFlip" class="sensor-aux" aria-label="Flip between front and rear camera">FLIP CAM</button>
-    <button type="button" id="btnMic" class="sensor" aria-pressed="false">
-      <span class="dot" aria-hidden="true"></span>MIC <span class="state" id="micState">OFF</span>
-    </button>
-    <button type="button" id="btnLocation" class="sensor" aria-pressed="false">
-      <span class="dot" aria-hidden="true"></span>LOCATION <span class="state" id="locState">OFF</span>
-    </button>
-    <button type="button" id="btnStopAll" class="danger">STOP ALL</button>
-  </nav>
+  <main id="main">
+    <!-- ================= SCREEN 1: HOME ================= -->
+    <section id="screenHome" class="screen home" aria-labelledby="homeTitle">
+      <header class="home-header">
+        <div class="logo"><span class="logo-mark" aria-hidden="true"></span><span class="logo-text">ALL-LANGUAGE-AI</span></div>
+        <p class="home-tagline">Language of people = language of AI</p>
+      </header>
 
-  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div class="home-grid">
+        <div class="home-info">
+          <h1 id="homeTitle">Sign with your hands.<br><span class="soft">Your phone speaks for you.</span></h1>
+          <p class="lead">It turns sign language into a spoken voice, and spoken replies into live text you can read.</p>
+          <ul class="who">
+            <li><span class="who-ico" aria-hidden="true">🤟</span>For people who sign or cannot speak</li>
+            <li><span class="who-ico" aria-hidden="true">👂</span>For deaf and hard-of-hearing people, who read the replies</li>
+            <li><span class="who-ico" aria-hidden="true">🆘</span>For anyone who needs help fast, with one-tap SOS</li>
+          </ul>
 
-  <main id="main" class="layout">
-    <section class="col-live" aria-label="Camera and live output">
-      <div class="stage-wrap">
-        <div class="stage" id="stage">
-          <video id="video" playsinline autoplay muted></video>
-          <canvas id="overlay" aria-hidden="true"></canvas>
-          <div class="frame-box" aria-hidden="true"></div>
-          <div class="stage-off" id="stageOff">CAMERA OFF<br><span>TAP CAMERA TO START SIGNING</span></div>
-          <div class="badge badge-model" id="modelBadge">MODEL: IDLE</div>
-          <div class="badge badge-hand" id="handStatus" role="status" aria-live="polite">NO HAND DETECTED</div>
+          <section class="guide" aria-labelledby="guideTitle">
+            <div class="guide-head">
+              <h2 id="guideTitle">Sign guide</h2>
+              <button type="button" id="btnGuideMore" class="link-btn" aria-expanded="false" aria-controls="homeGuide">Show all 10</button>
+            </div>
+            <ul id="homeGuide" class="sign-grid collapsed"></ul>
+          </section>
         </div>
-      </div>
 
-      <div class="hold">
-        <div class="hold-row">
-          <span class="hold-label" id="detLabel">—</span>
-          <span class="hold-source" id="detSource"></span>
-        </div>
-        <div class="progress" role="progressbar" aria-label="Hold to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="holdProgress">
-          <div class="bar" id="holdBar"></div>
-        </div>
-      </div>
-
-      <div class="output">
-        <section class="out-box out-spoken" aria-labelledby="spokenHeading">
-          <h2 id="spokenHeading">SPOKEN</h2>
-          <p id="spokenText" class="big" aria-live="polite">—</p>
-        </section>
-        <section class="out-box out-reply" aria-labelledby="replyHeading">
-          <h2 id="replyHeading">THEIR REPLY</h2>
-          <p id="replyText" class="big" aria-live="polite">Turn MIC on to show what they say.</p>
-          <p id="replyInterim" class="interim"></p>
-          <p id="micNotice" class="inline-notice" hidden></p>
-        </section>
+        <aside class="home-action" aria-label="Start">
+          <div class="action-card">
+            <div class="action-visual" aria-hidden="true">
+              <span class="orb"></span>
+              <span class="bubble b1">👋</span>
+              <span class="bubble b2">“Hello”</span>
+            </div>
+            <h2>Ready when you are</h2>
+            <p>Tap below, allow the camera, and show a sign.</p>
+            <button type="button" id="btnStart" class="btn-start">Let's Start</button>
+            <p class="fine">Free and private. Video and sound stay on your device.</p>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <section class="col-panels" aria-label="Modes">
-      <div class="tabs" role="tablist" aria-label="App modes">
-        <button type="button" role="tab" id="tabLive" aria-controls="panelLive" aria-selected="true">LIVE TRANSLATOR</button>
-        <button type="button" role="tab" id="tabTeach" aria-controls="panelTeach" aria-selected="false" tabindex="-1">TEACH ANY SIGN</button>
-        <button type="button" role="tab" id="tabQuick" aria-controls="panelQuick" aria-selected="false" tabindex="-1">QUICK SPEAK</button>
-      </div>
+    <!-- ================= SCREEN 2: LIVE TRANSLATOR ================= -->
+    <section id="screenApp" class="screen app" aria-label="Live translator" hidden>
+      <nav class="topbar" aria-label="Controls">
+        <button type="button" id="btnHome" class="icon-btn home-btn" aria-label="Back to home">
+          <svg><use href="#i-back"/></svg><span class="lbl">Home</span>
+        </button>
+        <div class="toggles">
+          <button type="button" id="btnCamera" class="toggle" aria-pressed="false">
+            <svg><use href="#i-camera"/></svg><span class="lbl">Camera</span><span class="state" id="camState">Off</span>
+          </button>
+          <button type="button" id="btnFlip" class="icon-btn flip-btn" aria-label="Switch between front and back camera" hidden>
+            <svg><use href="#i-flip"/></svg>
+          </button>
+          <button type="button" id="btnMic" class="toggle" aria-pressed="false">
+            <svg><use href="#i-mic"/></svg><span class="lbl">Mic</span><span class="state" id="micState">Off</span>
+          </button>
+          <button type="button" id="btnLocation" class="toggle" aria-pressed="false">
+            <svg><use href="#i-pin"/></svg><span class="lbl">Location</span><span class="state" id="locState">Off</span>
+          </button>
+        </div>
+        <button type="button" id="btnStopAll" class="stop-btn"><svg><use href="#i-stop"/></svg><span class="lbl">Stop</span></button>
+      </nav>
 
-      <!-- LIVE TRANSLATOR -->
-      <div class="panel" role="tabpanel" id="panelLive" aria-labelledby="tabLive">
-        <div class="card">
-          <h3>SENTENCE</h3>
-          <p id="sentenceText" class="sentence" aria-live="polite">Confirmed signs appear here.</p>
-          <div class="btn-row">
-            <button type="button" id="btnSpeakAll" class="btn primary">SPEAK ALL</button>
-            <button type="button" id="btnRepeat" class="btn">REPEAT LAST</button>
-            <button type="button" id="btnClear" class="btn">CLEAR</button>
+      <div class="workspace">
+        <div class="stage-col">
+          <div class="stage" id="stage">
+            <video id="video" playsinline autoplay muted></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+            <div class="stage-off" id="stageOff">
+              <svg aria-hidden="true"><use href="#i-camera"/></svg>
+              <p>Camera is off</p>
+              <button type="button" id="btnCameraInline" class="btn-soft">Turn on camera</button>
+            </div>
+            <div class="stage-loading" id="modelBadge" hidden>Getting ready…</div>
+            <div class="stage-message" id="stageMessage" hidden></div>
+          </div>
+          <div class="stage-foot">
+            <div class="hand-chip" id="handStatus" role="status" aria-live="polite">Show a sign to the camera</div>
+            <div class="hold-track" id="holdProgress" role="progressbar" aria-label="Hold to speak" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="hold-bar" id="holdBar"></div>
+            </div>
+            <div class="det-row"><span id="detLabel" class="det-label"></span><span id="detSource" class="det-src"></span></div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>VOICE</h3>
-          <div class="toggle" role="group" aria-label="Output mode">
-            <button type="button" id="modeAuto" class="btn" aria-pressed="true">AUTO-SPEAK</button>
-            <button type="button" id="modeSentence" class="btn" aria-pressed="false">SENTENCE MODE</button>
-          </div>
-          <label class="field" for="voiceSelect">SPOKEN VOICE
-            <select id="voiceSelect"><option value="">Loading voices…</option></select>
-          </label>
-          <label class="field" for="rateRange">SPEECH RATE <span id="rateValue">1.00x</span>
-            <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1">
-          </label>
-          <label class="field" for="langSelect">REPLY LANGUAGE (MIC)
-            <select id="langSelect">
-              <option value="en-IN">English (India) — en-IN</option>
-              <option value="hi-IN">Hindi — hi-IN</option>
-              <option value="kn-IN">Kannada — kn-IN</option>
-              <option value="ta-IN">Tamil — ta-IN</option>
-              <option value="te-IN">Telugu — te-IN</option>
-              <option value="ml-IN">Malayalam — ml-IN</option>
-              <option value="mr-IN">Marathi — mr-IN</option>
-              <option value="bn-IN">Bengali — bn-IN</option>
-              <option value="gu-IN">Gujarati — gu-IN</option>
-              <option value="pa-IN">Punjabi — pa-IN</option>
-              <option value="en-US">English (US) — en-US</option>
-              <option value="en-GB">English (UK) — en-GB</option>
-              <option value="es-ES">Spanish — es-ES</option>
-              <option value="fr-FR">French — fr-FR</option>
-              <option value="de-DE">German — de-DE</option>
-              <option value="it-IT">Italian — it-IT</option>
-              <option value="pt-BR">Portuguese (Brazil) — pt-BR</option>
-              <option value="ar-SA">Arabic — ar-SA</option>
-              <option value="zh-CN">Chinese — zh-CN</option>
-              <option value="ja-JP">Japanese — ja-JP</option>
-            </select>
-          </label>
-          <p id="locInfo" class="small">LOCATION OFF. Tap LOCATION to suggest a voice for your region.</p>
-        </div>
+        <div class="text-col">
+          <section class="say-card spoken" aria-labelledby="spokenHeading">
+            <div class="card-head">
+              <h2 id="spokenHeading"><span class="dot dot-spoken" aria-hidden="true"></span>Spoken</h2>
+              <button type="button" id="btnRepeat" class="icon-btn small" aria-label="Say it again"><svg><use href="#i-repeat"/></svg></button>
+            </div>
+            <p id="spokenText" class="say-text placeholder" aria-live="polite">Your signs will appear here.</p>
+          </section>
+          <section class="say-card reply" aria-labelledby="replyHeading">
+            <div class="card-head">
+              <h2 id="replyHeading"><span class="dot dot-reply" aria-hidden="true"></span>Their reply</h2>
+            </div>
+            <p id="replyText" class="say-text placeholder" aria-live="polite">Turn on the mic to see what they say.</p>
+            <p id="replyInterim" class="interim"></p>
+            <p id="micNotice" class="soft-note" hidden></p>
+          </section>
 
-        <div class="card">
-          <h3>BUILT-IN SIGNS</h3>
-          <ol id="builtinList" class="sign-ref"></ol>
-        </div>
-      </div>
-
-      <!-- TEACH ANY SIGN -->
-      <div class="panel" role="tabpanel" id="panelTeach" aria-labelledby="tabTeach" hidden>
-        <div class="card">
-          <h3>TEACH A NEW SIGN</h3>
-          <p class="small">Any sign language, any spoken language. Type the phrase, press capture, then hold your 1-hand or 2-hand sign in the camera frame.</p>
-          <label class="field" for="teachPhrase">PHRASE TO SPEAK
-            <input type="text" id="teachPhrase" maxlength="300" autocomplete="off" placeholder="e.g. नमस्ते / ನಮಸ್ಕಾರ / Where is the bus?">
-          </label>
-          <button type="button" id="btnCapture" class="btn primary wide">CAPTURE SIGN (10 SAMPLES)</button>
-          <div class="progress" role="progressbar" aria-label="Capture progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="captureProgress">
-            <div class="bar" id="captureBar"></div>
-          </div>
-          <p id="captureStatus" class="small" aria-live="polite">Camera must be ON.</p>
-        </div>
-
-        <div class="card">
-          <h3>MY SIGNS <span id="customCount">(0)</span></h3>
-          <ul id="customList" class="custom-list"></ul>
-          <div class="btn-row">
-            <button type="button" id="btnExport" class="btn">EXPORT JSON</button>
-            <button type="button" id="btnImport" class="btn">IMPORT JSON</button>
-            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <div class="tools" role="toolbar" aria-label="More tools">
+            <button type="button" class="tool" data-open="0"><svg><use href="#i-chat"/></svg><span>Quick speak</span></button>
+            <button type="button" class="tool" data-open="1"><svg><use href="#i-spark"/></svg><span>Teach a sign</span></button>
+            <button type="button" class="tool" data-open="2"><svg><use href="#i-hand"/></svg><span>Sign guide</span></button>
+            <button type="button" class="tool" data-open="3"><svg><use href="#i-sliders"/></svg><span>Voice</span></button>
           </div>
         </div>
       </div>
+    </section>
+  </main>
 
+  <!-- ================= DRAWER (secondary tools) ================= -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-grip" aria-hidden="true"></div>
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Tools</h2>
+      <button type="button" id="btnDrawerClose" class="icon-btn" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Tools">
+      <button type="button" role="tab" id="tabQuick" aria-controls="panelQuick" aria-selected="true">Quick speak</button>
+      <button type="button" role="tab" id="tabTeach" aria-controls="panelTeach" aria-selected="false" tabindex="-1">Teach</button>
+      <button type="button" role="tab" id="tabGuide" aria-controls="panelGuide" aria-selected="false" tabindex="-1">Guide</button>
+      <button type="button" role="tab" id="tabVoice" aria-controls="panelVoice" aria-selected="false" tabindex="-1">Voice</button>
+    </div>
+
+    <div class="drawer-body">
       <!-- QUICK SPEAK -->
-      <div class="panel" role="tabpanel" id="panelQuick" aria-labelledby="tabQuick" hidden>
+      <div class="panel" role="tabpanel" id="panelQuick" aria-labelledby="tabQuick">
+        <p class="panel-intro">Tap a phrase and it is spoken right away.</p>
         <div class="quick-grid" id="quickGrid">
           <button type="button" class="quick" data-say="I cannot speak, please listen to this phone">I cannot speak, please listen to this phone</button>
           <button type="button" class="quick" data-say="Please help me">Please help me</button>
@@ -169,15 +174,97 @@
           <button type="button" class="quick" data-say="Call emergency services">Call emergency services</button>
           <button type="button" class="quick" data-say="Please speak clearly, I am reading captions">Please speak clearly, I am reading captions</button>
           <button type="button" class="quick" data-say="Thank you">Thank you</button>
-          <button type="button" id="btnSOS" class="quick sos">SOS SPEAK LOCATION<span id="sosState" class="sos-state">LOCATION OFF</span></button>
+          <button type="button" id="btnSOS" class="quick sos">
+            <span class="sos-title">SOS · Speak my location</span>
+            <span id="sosState" class="sos-state">Turn on Location to include where you are</span>
+          </button>
         </div>
       </div>
-    </section>
-  </main>
 
-  <footer class="foot">
-    <p>Runs 100% in your browser. Video, audio and location never leave this device (except an optional address lookup on OpenStreetMap when LOCATION is ON).</p>
-  </footer>
+      <!-- TEACH ANY SIGN -->
+      <div class="panel" role="tabpanel" id="panelTeach" aria-labelledby="tabTeach" hidden>
+        <p class="panel-intro">Teach any sign, from any sign language, and choose what it says in any language.</p>
+        <label class="field" for="teachPhrase">What should this sign say?
+          <input type="text" id="teachPhrase" maxlength="300" autocomplete="off" placeholder="e.g. नमस्ते, ನಮಸ್ಕಾರ, Where is the bus?">
+        </label>
+        <button type="button" id="btnCapture" class="btn-primary wide">Capture sign</button>
+        <div class="mini-track" id="captureProgress" role="progressbar" aria-label="Capture progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="mini-bar" id="captureBar"></div>
+        </div>
+        <p id="captureStatus" class="soft-note neutral" aria-live="polite">After you tap, you get 3 seconds to show your sign with one or both hands.</p>
+
+        <div class="list-head">
+          <h3>My signs <span id="customCount" class="count">0</span></h3>
+          <div class="list-actions">
+            <button type="button" id="btnExport" class="link-btn">Export</button>
+            <button type="button" id="btnImport" class="link-btn">Import</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          </div>
+        </div>
+        <ul id="customList" class="custom-list"></ul>
+      </div>
+
+      <!-- SIGN GUIDE -->
+      <div class="panel" role="tabpanel" id="panelGuide" aria-labelledby="tabGuide" hidden>
+        <p class="panel-intro">Hold a sign still for a moment and it is spoken.</p>
+        <ul id="builtinList" class="sign-grid"></ul>
+      </div>
+
+      <!-- VOICE + SENTENCE -->
+      <div class="panel" role="tabpanel" id="panelVoice" aria-labelledby="tabVoice" hidden>
+        <div class="group">
+          <h3>When a sign is recognised</h3>
+          <div class="segmented" role="group" aria-label="Output mode">
+            <button type="button" id="modeAuto" aria-pressed="true">Speak right away</button>
+            <button type="button" id="modeSentence" aria-pressed="false">Build a sentence</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Sentence</h3>
+          <p id="sentenceText" class="sentence" aria-live="polite">Your signs will collect here.</p>
+          <div class="btn-row">
+            <button type="button" id="btnSpeakAll" class="btn-primary">Speak sentence</button>
+            <button type="button" id="btnClear" class="btn-soft">Clear</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <label class="field" for="voiceSelect">Voice
+            <select id="voiceSelect"><option value="">Loading voices…</option></select>
+          </label>
+          <label class="field" for="rateRange">Speed <span id="rateValue" class="field-val">1.00x</span>
+            <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1">
+          </label>
+          <label class="field" for="langSelect">Their language (for live captions)
+            <select id="langSelect">
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="kn-IN">Kannada</option>
+              <option value="ta-IN">Tamil</option>
+              <option value="te-IN">Telugu</option>
+              <option value="ml-IN">Malayalam</option>
+              <option value="mr-IN">Marathi</option>
+              <option value="bn-IN">Bengali</option>
+              <option value="gu-IN">Gujarati</option>
+              <option value="pa-IN">Punjabi</option>
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+              <option value="es-ES">Spanish</option>
+              <option value="fr-FR">French</option>
+              <option value="de-DE">German</option>
+              <option value="it-IT">Italian</option>
+              <option value="pt-BR">Portuguese (Brazil)</option>
+              <option value="ar-SA">Arabic</option>
+              <option value="zh-CN">Chinese</option>
+              <option value="ja-JP">Japanese</option>
+            </select>
+          </label>
+          <p id="locInfo" class="soft-note neutral">Turn on Location and we'll suggest a voice for your area.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <script src="gestures.js" defer></script>
   <script src="trainer.js" defer></script>

@@ -31,8 +31,11 @@
     modelBadge: $('modelBadge'), handStatus: $('handStatus'),
     detLabel: $('detLabel'), detSource: $('detSource'), holdProgress: $('holdProgress'), holdBar: $('holdBar'),
     spokenText: $('spokenText'), replyText: $('replyText'), replyInterim: $('replyInterim'), micNotice: $('micNotice'),
-    tabLive: $('tabLive'), tabTeach: $('tabTeach'), tabQuick: $('tabQuick'),
-    panelLive: $('panelLive'), panelTeach: $('panelTeach'), panelQuick: $('panelQuick'),
+    screenHome: $('screenHome'), screenApp: $('screenApp'), btnStart: $('btnStart'), btnHome: $('btnHome'),
+    btnGuideMore: $('btnGuideMore'), homeGuide: $('homeGuide'), btnCameraInline: $('btnCameraInline'),
+    stageMessage: $('stageMessage'), drawer: $('drawer'), scrim: $('scrim'), btnDrawerClose: $('btnDrawerClose'),
+    tabQuick: $('tabQuick'), tabTeach: $('tabTeach'), tabGuide: $('tabGuide'), tabVoice: $('tabVoice'),
+    panelQuick: $('panelQuick'), panelTeach: $('panelTeach'), panelGuide: $('panelGuide'), panelVoice: $('panelVoice'),
     sentenceText: $('sentenceText'), btnSpeakAll: $('btnSpeakAll'), btnRepeat: $('btnRepeat'), btnClear: $('btnClear'),
     modeAuto: $('modeAuto'), modeSentence: $('modeSentence'),
     voiceSelect: $('voiceSelect'), rateRange: $('rateRange'), rateValue: $('rateValue'), langSelect: $('langSelect'),
@@ -75,7 +78,13 @@
     btn.classList.remove('on', 'busy', 'error');
     if (mode !== 'off') btn.classList.add(mode);
     btn.setAttribute('aria-pressed', mode === 'on' ? 'true' : 'false');
-    stateEl.textContent = label || (mode === 'on' ? 'ON' : 'OFF');
+    stateEl.textContent = label || (mode === 'on' ? 'On' : 'Off');
+    if (btn === el.btnCamera) el.btnFlip.hidden = mode !== 'on';
+  }
+
+  function setText(node, text, placeholder) {
+    node.textContent = text;
+    node.classList.toggle('placeholder', !!placeholder);
   }
 
   function loadSettings() {
@@ -117,7 +126,7 @@
     text = String(text || '').trim();
     if (!text) return;
     state.lastSpoken = text;
-    el.spokenText.textContent = text;
+    setText(el.spokenText, text, false);
     if (!hasTTS) { notice('This browser cannot speak aloud (no speech synthesis). Text is shown on screen.', true); return; }
     var synth = window.speechSynthesis;
     synth.cancel();
@@ -185,7 +194,7 @@
   // =====================================================================
   function renderSentence() {
     var empty = !state.sentence.length;
-    el.sentenceText.textContent = empty ? 'Confirmed signs appear here.' : state.sentence.join(' · ');
+    el.sentenceText.textContent = empty ? 'Your signs will collect here.' : state.sentence.join(' · ');
     el.sentenceText.classList.toggle('empty', empty);
   }
 
@@ -207,14 +216,15 @@
   // CAMERA + MEDIAPIPE
   // =====================================================================
   function setModelBadge(mode, text) {
-    el.modelBadge.className = 'badge badge-model' + (mode ? ' ' + mode : '');
+    el.modelBadge.className = 'stage-loading' + (mode === 'error' ? ' error' : '');
     el.modelBadge.textContent = text;
+    el.modelBadge.hidden = mode === 'ready' || mode === 'idle';
   }
 
   function ensureModel() {
     if (state.landmarker) return Promise.resolve(state.landmarker);
     if (state.modelPromise) return state.modelPromise;
-    setModelBadge('loading', 'MODEL: LOADING…');
+    setModelBadge('loading', 'Getting ready…');
     state.modelPromise = import(MP_ESM).then(function (mp) {
       return mp.FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
         var opts = function (delegate) {
@@ -234,12 +244,12 @@
       });
     }).then(function (lm) {
       state.landmarker = lm;
-      setModelBadge('ready', 'MODEL: READY');
+      setModelBadge('ready', '');
       return lm;
     }).catch(function (err) {
       state.modelPromise = null;
-      setModelBadge('error', 'MODEL: FAILED — OFFLINE?');
-      notice('Could not load the hand-tracking model. Check your internet connection and tap CAMERA again. Quick Speak still works offline.', true, 10000);
+      setModelBadge('error', 'Sign reading could not load. Check your internet and turn the camera on again.');
+      notice('Sign reading needs an internet connection the first time. Quick speak still works.', true, 9000);
       console.error('[ALL-LANGUAGE-AI] model load failed', err);
       throw err;
     });
@@ -278,8 +288,8 @@
   function startCamera() {
     primeSpeech(); // this tap unlocks automatic spoken output on mobile
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setSensor(el.btnCamera, el.camState, 'error', 'N/A');
-      notice('Camera is not available here. Open the app over HTTPS in Chrome, Safari or Edge.', true);
+      setSensor(el.btnCamera, el.camState, 'error', 'Unavailable');
+      notice('The camera is not available in this browser. Try Chrome, Safari or Edge.', true);
       return Promise.resolve();
     }
     if (state.starting) return Promise.resolve();
@@ -298,6 +308,7 @@
       updateStageSize();
       el.stage.classList.add('live');
       el.stageOff.hidden = true;
+      if (!state.landmarker) setModelBadge('loading', 'Getting ready…');
       setSensor(el.btnCamera, el.camState, 'on');
       state.lastVideoTime = -1;
       cancelAnimationFrame(state.rafId);
@@ -307,9 +318,9 @@
       stopStream();
       state.camOn = false;
       var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
-      setSensor(el.btnCamera, el.camState, 'error', denied ? 'DENIED' : 'ERROR');
-      notice(denied ? 'Camera permission was denied. Allow camera access in your browser settings, then tap CAMERA again.'
-        : 'Could not start the camera (' + (err && err.name || 'unknown error') + ').', true, 9000);
+      setSensor(el.btnCamera, el.camState, 'error', denied ? 'Blocked' : 'Off');
+      notice(denied ? 'Camera access is blocked. Allow it in your browser settings, then tap Camera again.'
+        : 'The camera could not start. Close other apps using it and try again.', true, 9000);
     }).then(function () { state.starting = false; });
   }
 
@@ -322,6 +333,8 @@
     ctx.clearRect(0, 0, el.overlay.width, el.overlay.height);
     el.stage.classList.remove('live', 'holding', 'confirmed');
     el.stageOff.hidden = false;
+    el.stageMessage.hidden = true;
+    setModelBadge('idle', '');
     stabilizer.reset();
     showDetection(null, '', { status: 'none', progress: 0 }, false);
     setSensor(el.btnCamera, el.camState, 'off');
@@ -330,7 +343,7 @@
   function flipCamera() {
     state.facing = state.facing === 'user' ? 'environment' : 'user';
     if (state.camOn) startCamera();
-    else notice('Camera will open with the ' + (state.facing === 'user' ? 'FRONT' : 'REAR') + ' camera.', false, 3000);
+    else notice('The ' + (state.facing === 'user' ? 'front' : 'back') + ' camera will be used.', false, 3000);
   }
 
   function loop() {
@@ -373,13 +386,14 @@
   var lastStatusText = '';
   function showDetection(match, source, r, handVisible) {
     var status, cls = '';
-    if (!handVisible) status = 'NO HAND DETECTED';
-    else if (!match) status = 'HAND IN VIEW — NO SIGN';
-    else if (r.status === 'confirmed') { status = 'CONFIRMED'; cls = 'confirmed'; }
-    else { status = 'HOLD STEADY'; cls = 'holding'; }
+    if (!state.camOn) status = 'Turn on the camera to start';
+    else if (!handVisible) status = 'Show a sign to the camera';
+    else if (!match) status = 'Hand found. Try a sign';
+    else if (r.status === 'confirmed') { status = 'Got it ✓'; cls = 'confirmed'; }
+    else { status = 'Hold still…'; cls = 'holding'; }
     if (status !== lastStatusText) {
       el.handStatus.textContent = status;
-      el.handStatus.className = 'badge badge-hand' + (cls ? ' ' + cls : '');
+      el.handStatus.className = 'hand-chip' + (cls ? ' ' + cls : '');
       lastStatusText = status;
     }
     el.stage.classList.toggle('holding', cls === 'holding');
@@ -388,23 +402,24 @@
     el.holdBar.style.width = pct + '%';
     el.holdProgress.setAttribute('aria-valuenow', String(pct));
     el.holdProgress.classList.toggle('done', r.status === 'confirmed');
-    el.detLabel.textContent = match ? '“' + match.text + '”' : '—';
-    el.detSource.textContent = source;
+    el.detLabel.textContent = match ? '“' + match.text + '”' : '';
+    el.detSource.textContent = match && source === 'MY SIGN' ? 'your sign' : '';
   }
 
   // =====================================================================
   // MICROPHONE (speech to text for their reply)
   // =====================================================================
   function renderReplies() {
-    el.replyText.textContent = state.replies.length ? state.replies[state.replies.length - 1] : 'Listening…';
+    if (state.replies.length) setText(el.replyText, state.replies[state.replies.length - 1], false);
+    else setText(el.replyText, state.micOn ? 'Listening…' : 'Turn on the mic to see what they say.', true);
   }
 
   function startMic() {
     primeSpeech();
     if (!SR) {
-      el.micNotice.textContent = 'Live captions are not supported in this browser. Use Chrome on Android or desktop, or Safari 14.1+ on iPhone. Everything else still works.';
+      el.micNotice.textContent = 'Live captions don\'t work in this browser. Try Chrome, Edge or Safari. Everything else still works.';
       el.micNotice.hidden = false;
-      setSensor(el.btnMic, el.micState, 'error', 'N/A');
+      setSensor(el.btnMic, el.micState, 'error', 'Unavailable');
       return;
     }
     var rec = new SR();
@@ -433,12 +448,12 @@
     rec.onerror = function (e) {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         stopMic();
-        setSensor(el.btnMic, el.micState, 'error', 'DENIED');
-        notice('Microphone permission was denied. Allow it in browser settings, then tap MIC again.', true, 9000);
+        setSensor(el.btnMic, el.micState, 'error', 'Blocked');
+        notice('Microphone access is blocked. Allow it in your browser settings, then tap Mic again.', true, 9000);
       } else if (e.error === 'network') {
         notice('Live captions need an internet connection in this browser.', true);
       } else if (e.error === 'language-not-supported') {
-        notice('Captions are not available for ' + rec.lang + ' here. Pick another REPLY LANGUAGE.', true);
+        notice('Captions are not available for ' + rec.lang + ' here. Pick another language under Voice.', true);
       }
     };
     rec.onend = function () {
@@ -452,7 +467,7 @@
     try {
       rec.start();
     } catch (err) {
-      setSensor(el.btnMic, el.micState, 'error', 'ERROR');
+      setSensor(el.btnMic, el.micState, 'error', 'Off');
       return;
     }
     state.recognition = rec;
@@ -529,16 +544,21 @@
     ensureLangOption(lang);
     el.langSelect.value = lang;
     var v = state.userPickedVoice ? null : pickVoiceForLang(lang);
-    var voiceNote = state.userPickedVoice ? 'Keeping the voice you picked.'
-      : v ? 'Voice set to ' + v.name + '.' : 'No ' + lang + ' voice is installed on this device; the current voice is kept.';
-    el.locInfo.textContent = 'SUGGESTED LANGUAGE: ' + lang + (why ? ' (' + why + ')' : '') + '. ' + voiceNote;
+    var voiceNote = state.userPickedVoice ? 'Your chosen voice is kept.'
+      : v ? 'Voice: ' + v.name + '.' : 'This device has no ' + langName(lang) + ' voice, so the current voice is kept.';
+    el.locInfo.textContent = (why ? 'You are in ' + why + '. ' : '') + 'Suggested language: ' + langName(lang) + '. ' + voiceNote;
     saveSettings();
     restartMicIfOn();
   }
 
+  function langName(lang) {
+    var opt = Array.prototype.filter.call(el.langSelect.options, function (o) { return o.value === lang; })[0];
+    return opt ? opt.textContent : lang;
+  }
+
   function setSOSArmed(armed) {
     el.btnSOS.classList.toggle('armed', armed);
-    el.sosState.textContent = armed ? 'LOCATION READY' : 'LOCATION OFF';
+    el.sosState.textContent = armed ? 'Your location will be included' : 'Turn on Location to include where you are';
   }
 
   function locationLabel() {
@@ -550,8 +570,8 @@
   function startLocation() {
     primeSpeech();
     if (!('geolocation' in navigator)) {
-      setSensor(el.btnLocation, el.locState, 'error', 'N/A');
-      el.locInfo.textContent = 'LOCATION UNAVAILABLE in this browser. Everything else still works.';
+      setSensor(el.btnLocation, el.locState, 'error', 'Unavailable');
+      el.locInfo.textContent = 'Location is not available in this browser. Everything else still works.';
       return;
     }
     if (state.locBusy) return;
@@ -568,7 +588,7 @@
       setSensor(el.btnLocation, el.locState, 'on');
       setSOSArmed(true);
       if (region) applySuggestedLang(region.lang, region.name);
-      else el.locInfo.textContent = 'LOCATION ON (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + '). No offline region match; looking up address…';
+      else el.locInfo.textContent = 'Location is on. Finding your area…';
       reverseGeocode(lat, lon, token);
     }, function (err) {
       if (token !== state.geoToken) return;
@@ -576,9 +596,10 @@
       state.locOn = false;
       setSOSArmed(false);
       var denied = err && err.code === 1;
-      setSensor(el.btnLocation, el.locState, 'error', denied ? 'DENIED' : 'N/A');
-      el.locInfo.textContent = denied ? 'LOCATION DENIED. Allow location in browser settings to use SOS SPEAK LOCATION.'
-        : 'LOCATION UNAVAILABLE right now (' + (err && err.message || 'timeout') + '). Everything else still works.';
+      setSensor(el.btnLocation, el.locState, 'error', denied ? 'Blocked' : 'Off');
+      el.locInfo.textContent = denied ? 'Location access is blocked. Allow it in your browser settings so SOS can say where you are.'
+        : 'Your location could not be found right now. Everything else still works.';
+      notice(el.locInfo.textContent, true);
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
@@ -600,13 +621,13 @@
         state.location.address = parts.slice(0, 4).join(', ');
         var stateLang = a.state && STATE_LANG[String(a.state).toLowerCase()];
         if (stateLang && stateLang !== el.langSelect.value) applySuggestedLang(stateLang, a.state);
-        el.locInfo.textContent += ' AREA: ' + state.location.address + '.';
+        el.locInfo.textContent += ' Near ' + state.location.address + '.';
       })
       .catch(function () {
         clearTimeout(timer);
         if (token !== state.geoToken || !state.location) return;
         if (!state.location.region) {
-          el.locInfo.textContent = 'LOCATION ON (' + state.location.lat.toFixed(4) + ', ' + state.location.lon.toFixed(4) + '). Address lookup unavailable; SOS will speak coordinates.';
+          el.locInfo.textContent = 'Location is on. SOS will say your map coordinates.';
         }
       });
   }
@@ -618,7 +639,7 @@
     state.location = null;
     setSOSArmed(false);
     setSensor(el.btnLocation, el.locState, 'off');
-    el.locInfo.textContent = 'LOCATION OFF. Tap LOCATION to suggest a voice for your region.';
+    el.locInfo.textContent = 'Turn on Location and we\'ll suggest a voice for your area.';
   }
 
   function speakSOS() {
@@ -630,7 +651,7 @@
       if (label) msg += ' I am near ' + label + '.';
       msg += ' My latitude is ' + L.lat.toFixed(5) + ', longitude ' + L.lon.toFixed(5) + '.';
     } else {
-      notice('Turn LOCATION ON so SOS can also speak where you are.', true, 8000);
+      notice('Tip: turn on Location so SOS can also say where you are.', true, 8000);
       el.btnLocation.classList.add('attention');
       setTimeout(function () { el.btnLocation.classList.remove('attention'); }, 4000);
     }
@@ -640,7 +661,7 @@
   // =====================================================================
   // STOP ALL
   // =====================================================================
-  function stopAll() {
+  function stopAll(quiet) {
     state.capturing = false;
     stopCamera();
     stopMic();
@@ -648,7 +669,7 @@
     stopLocation();
     el.captureBar.style.width = '0%';
     el.btnCapture.disabled = false;
-    notice('All sensors stopped. Camera, mic and location are OFF.', false, 4000);
+    if (!quiet) notice('Stopped. Camera, mic and location are off.', false, 3500);
   }
 
   // =====================================================================
@@ -673,8 +694,9 @@
   function captureSign() {
     var phrase = el.teachPhrase.value.trim();
     if (!phrase) { el.captureStatus.textContent = 'Type the phrase this sign should speak first.'; el.teachPhrase.focus(); return; }
-    if (!state.camOn) { el.captureStatus.textContent = 'Turn the CAMERA on first.'; notice('Turn the CAMERA on to teach a sign.', true); return; }
-    if (!state.landmarker) { el.captureStatus.textContent = 'Hand model is still loading. Try again in a moment.'; return; }
+    if (!state.camOn) { el.captureStatus.textContent = 'Turn on the camera first, then tap Capture sign.'; return; }
+    if (!state.landmarker) { el.captureStatus.textContent = 'Still getting ready. Try again in a moment.'; return; }
+    closeDrawer(); // show the camera while capturing
     primeSpeech();
     state.capturing = true;
     el.btnCapture.disabled = true;
@@ -684,7 +706,7 @@
     (async function () {
       for (var c = 3; c > 0; c--) {
         if (!state.capturing) return;
-        el.captureStatus.textContent = 'GET READY — HOLD YOUR SIGN IN THE FRAME… ' + c;
+        stageMsg('Get ready… ' + c);
         await sleep(700);
       }
       var samples = [], handCount = 0, deadline = performance.now() + 6000, lastFrame = state.frameId;
@@ -692,28 +714,31 @@
         await waitForNewFrame(lastFrame, 200);
         lastFrame = state.frameId;
         var hands = state.hands;
-        if (!hands.length) { el.captureStatus.textContent = 'NO HAND DETECTED — keep your hand inside the frame.'; continue; }
+        if (!hands.length) { stageMsg('Show your hand to the camera'); continue; }
         var count = Math.min(hands.length, 2);
         if (!handCount) handCount = count;
         if (count !== handCount) continue; // keep all samples 1-hand or all 2-hand
         samples.push(G.vectorize(hands, state.aspect));
         setCaptureProgress(samples.length / N);
-        el.captureStatus.textContent = 'CAPTURING ' + samples.length + ' / ' + N + ' (' + handCount + '-HAND)';
+        stageMsg('Hold still… ' + Math.round(samples.length / N * 100) + '%');
         await sleep(90); // ~10 samples over ~1 second
       }
       var cancelled = !state.capturing;
       state.capturing = false;
+      stageMsg('');
       el.btnCapture.disabled = false;
       stabilizer.reset();
       if (cancelled) { setCaptureProgress(0); el.captureStatus.textContent = 'Capture cancelled.'; return; }
       if (samples.length < N) {
         setCaptureProgress(0);
-        el.captureStatus.textContent = 'Capture failed: only ' + samples.length + ' of ' + N + ' samples. Keep your hand(s) steady in the frame and try again.';
+        el.captureStatus.textContent = 'That didn\'t work. Keep your hands inside the camera view and try again.';
+        notice('Capture didn\'t finish. Keep your hands in view and try again.', true);
         return;
       }
       try {
         var result = T.add(phrase, handCount, samples);
-        el.captureStatus.textContent = 'SAVED: “' + phrase + '” (' + handCount + '-HAND).' + (result.stored ? '' : ' Warning: browser storage is blocked, so it will be lost on reload. Use EXPORT JSON.');
+        el.captureStatus.textContent = 'Saved “' + phrase + '”. Show the sign any time to hear it.' + (result.stored ? '' : ' This browser can\'t store it after you close the page, so use Export to keep it.');
+        notice('Saved “' + phrase + '”', false, 3500);
         el.teachPhrase.value = '';
         renderCustomList();
       } catch (e) {
@@ -724,41 +749,43 @@
 
   function renderCustomList() {
     var items = T.list();
-    el.customCount.textContent = '(' + items.length + ')';
+    el.customCount.textContent = String(items.length);
     el.customList.innerHTML = '';
     if (!items.length) {
       var li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = 'No custom signs yet. Teach one above.';
+      li.textContent = 'No signs yet. Teach one above.';
       el.customList.appendChild(li);
       return;
     }
     items.forEach(function (s) {
       var li = document.createElement('li');
       var info = document.createElement('div');
+      info.className = 'info';
       var ph = document.createElement('span');
       ph.className = 'phrase';
       ph.textContent = s.phrase; // textContent: imported packs can never inject markup
       var meta = document.createElement('span');
       meta.className = 'meta';
-      meta.textContent = s.hands + '-HAND · ' + s.count + ' SAMPLES';
+      meta.textContent = s.hands === 2 ? 'Two hands' : 'One hand';
       info.appendChild(ph);
       info.appendChild(meta);
       var test = document.createElement('button');
       test.type = 'button';
-      test.textContent = 'TEST SPEAK';
-      test.setAttribute('aria-label', 'Test speak ' + s.phrase);
+      test.textContent = 'Play';
+      test.setAttribute('aria-label', 'Play ' + s.phrase);
       test.addEventListener('click', function () { primeSpeech(); speak(s.phrase); });
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'del';
-      del.textContent = 'DELETE';
+      del.textContent = 'Delete';
       del.setAttribute('aria-label', 'Delete sign ' + s.phrase);
       del.addEventListener('click', function () {
         if (del.dataset.confirm === '1') { T.remove(s.id); renderCustomList(); return; }
         del.dataset.confirm = '1';
-        del.textContent = 'CONFIRM?';
-        setTimeout(function () { if (del.isConnected) { del.dataset.confirm = ''; del.textContent = 'DELETE'; } }, 3000);
+        del.textContent = 'Sure?';
+        del.classList.add('confirm');
+        setTimeout(function () { if (del.isConnected) { del.dataset.confirm = ''; del.textContent = 'Delete'; del.classList.remove('confirm'); } }, 3000);
       });
       li.appendChild(info);
       li.appendChild(test);
@@ -802,9 +829,10 @@
   // TABS
   // =====================================================================
   var tabs = [
-    { tab: el.tabLive, panel: el.panelLive },
+    { tab: el.tabQuick, panel: el.panelQuick },
     { tab: el.tabTeach, panel: el.panelTeach },
-    { tab: el.tabQuick, panel: el.panelQuick }
+    { tab: el.tabGuide, panel: el.panelGuide },
+    { tab: el.tabVoice, panel: el.panelVoice }
   ];
   function selectTab(index, focus) {
     tabs.forEach(function (t, i) {
@@ -825,33 +853,110 @@
     });
   });
 
+  // ---------- Drawer ----------
+  var drawerReturnFocus = null;
+  function openDrawer(index) {
+    drawerReturnFocus = document.activeElement;
+    selectTab(index || 0);
+    el.scrim.hidden = false;
+    el.drawer.hidden = false;
+    el.btnDrawerClose.focus();
+  }
+  function closeDrawer() {
+    if (el.drawer.hidden) return;
+    el.drawer.hidden = true;
+    el.scrim.hidden = true;
+    if (drawerReturnFocus && drawerReturnFocus.focus) drawerReturnFocus.focus();
+  }
+  document.querySelectorAll('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () { openDrawer(parseInt(b.dataset.open, 10)); });
+  });
+  el.btnDrawerClose.addEventListener('click', closeDrawer);
+  el.scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  function stageMsg(text) {
+    el.stageMessage.textContent = text;
+    el.stageMessage.hidden = !text;
+  }
+
+  // ---------- Screens ----------
+  function showApp(push) {
+    el.screenHome.hidden = true;
+    el.screenApp.hidden = false;
+    window.scrollTo(0, 0);
+    if (push && history.pushState) history.pushState({ screen: 'app' }, '', '#translate');
+  }
+  function showHome() {
+    closeDrawer();
+    stopAll(true); // leaving the translator always switches every sensor off
+    el.screenApp.hidden = true;
+    el.screenHome.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  el.btnStart.addEventListener('click', function () {
+    primeSpeech();
+    showApp(true);
+    startCamera(); // one tap: open the translator and the camera together
+  });
+  el.btnHome.addEventListener('click', function () {
+    if (history.state && history.state.screen === 'app') history.back();
+    else showHome();
+  });
+  window.addEventListener('popstate', function () {
+    if (!el.screenApp.hidden) showHome();
+  });
+  el.btnCameraInline.addEventListener('click', function () { startCamera(); });
+
   // =====================================================================
   // WIRING
   // =====================================================================
+  var SIGN_ICONS = {
+    open_palm: '✋', thumbs_up: '👍', thumbs_down: '👎', peace: '✌️', index_up: '☝️',
+    fist: '✊', ok: '👌', call_me: '🤙', ily: '🤟', both_open: '🙌'
+  };
   function renderBuiltins() {
-    el.builtinList.innerHTML = '';
-    G.BUILTIN.forEach(function (s) {
-      var li = document.createElement('li');
-      var b = document.createElement('b');
-      b.textContent = s.name;
-      li.appendChild(b);
-      li.appendChild(document.createTextNode(' → “' + s.text + '” — ' + s.how));
-      el.builtinList.appendChild(li);
+    [el.builtinList, el.homeGuide].forEach(function (list) {
+      list.innerHTML = '';
+      G.BUILTIN.forEach(function (s) {
+        var li = document.createElement('li');
+        var icon = document.createElement('span');
+        icon.className = 'sign-emoji';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = SIGN_ICONS[s.id] || '✋';
+        var body = document.createElement('div');
+        var word = document.createElement('span');
+        word.className = 'sign-word';
+        word.textContent = s.text;
+        var how = document.createElement('span');
+        how.className = 'sign-how';
+        how.textContent = s.how;
+        body.appendChild(word);
+        body.appendChild(how);
+        li.appendChild(icon);
+        li.appendChild(body);
+        list.appendChild(li);
+      });
     });
   }
+  el.btnGuideMore.addEventListener('click', function () {
+    var collapsed = el.homeGuide.classList.toggle('collapsed');
+    el.btnGuideMore.textContent = collapsed ? 'Show all 10' : 'Show fewer';
+    el.btnGuideMore.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
 
   el.btnCamera.addEventListener('click', function () { if (state.camOn) stopCamera(); else startCamera(); });
   el.btnFlip.addEventListener('click', flipCamera);
   el.btnMic.addEventListener('click', function () { if (state.micOn) stopMic(); else startMic(); });
   el.btnLocation.addEventListener('click', function () { if (state.locOn || state.locBusy) stopLocation(); else startLocation(); });
-  el.btnStopAll.addEventListener('click', stopAll);
+  el.btnStopAll.addEventListener('click', function () { closeDrawer(); stopAll(false); });
 
   el.video.addEventListener('loadedmetadata', updateStageSize);
   el.video.addEventListener('resize', updateStageSize);
 
   el.btnSpeakAll.addEventListener('click', function () {
     primeSpeech();
-    if (!state.sentence.length) { notice('The sentence is empty. Sign something first.', false, 3000); return; }
+    if (!state.sentence.length) { notice('Nothing here yet. Sign something first.', false, 3000); return; }
     speak(state.sentence.join('. '));
   });
   el.btnRepeat.addEventListener('click', function () {
@@ -908,7 +1013,7 @@
     renderCustomList();
     setSOSArmed(false);
     if (!SR) {
-      el.micNotice.textContent = 'Live captions (MIC) are not supported in this browser. Use Chrome on Android or desktop, or Safari 14.1+ on iPhone.';
+      el.micNotice.textContent = 'Live captions don\'t work in this browser. Try Chrome, Edge or Safari.';
       el.micNotice.hidden = false;
     }
     if (hasTTS) {
@@ -925,7 +1030,7 @@
       populateVoices();
     }
     if (!window.isSecureContext) {
-      notice('Open this app over HTTPS (or localhost) so the camera and mic can be used.', true, 12000);
+      notice('Open this page with https:// so the camera and mic can work.', true, 12000);
     }
   })();
 })();
