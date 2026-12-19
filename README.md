@@ -28,10 +28,9 @@ The app has three screens: **Home**, **Live Translator** and the **Sign Book**.
 
 ### Live Translator
 
-Turn on the camera and sign. Two modes:
+Turn on the camera and sign.
 
-- **Conversation**: 30 signs, including moving signs (wave, circle, push, tap, side-to-side). Signs in a quick row are joined into one natural sentence, for example *help* + *doctor* becomes "Excuse me, I need a doctor. Could you please help me?"
-- **Fingerspelling A–Z & 0–9**: spell words letter by letter (J and Z are drawn in the air). An open hand adds a space, a thumb-down deletes, a wave speaks the word. On-screen Space, Backspace, Clear and Speak buttons do the same.
+- 30 signs, including moving signs (wave, circle, push, tap, side-to-side). Signs in a quick row are joined into one natural sentence, for example *help* + *doctor* becomes "Excuse me, I need a doctor. Could you please help me?"
 
 When the other person talks, **Mic** shows their words as large captions and offers 3–4 one-tap replies ("Yes, please", "No, thank you", "Just a moment, please"), each with the matching sign. Everything said appears in a **Conversation** log with times and replay.
 
@@ -110,7 +109,7 @@ Everything runs on your device. Video, audio, custom signs and practice progress
 | `index.html` | Home, Live Translator, Sign Book and tools panel |
 | `styles.css` | Indigo, sindoor and marigold design system, light/dark, responsive layout |
 | `home.js` | Home page motion, light/dark switch |
-| `app.js` | Screens, camera/mic/location, MediaPipe runner, conversation and fingerspelling modes, practice mode, transcript, smart replies, voice settings, SOS |
+| `app.js` | Screens, camera/mic/location, MediaPipe runner, conversation signs, practice mode, transcript, smart replies, voice settings, SOS |
 | `gestures.js` | Landmark math (joint-angle finger curl, palm orientation), 20 still signs, A–Z / 0–9 classifier, vote smoothing, hold-to-confirm |
 | `motion-engine.js` | 25-frame motion buffer: wave, circle, push, tap, sweep apart, side-to-side, shake, nod, J and Z |
 | `trainer.js` | Custom KNN signs (checked first), linked to Sign Book entries, import/export |

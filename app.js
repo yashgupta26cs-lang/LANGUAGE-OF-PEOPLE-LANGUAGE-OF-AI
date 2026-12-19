@@ -319,7 +319,6 @@
         primeSpeech();
         say({ text: rep.text, lang: rep.lang });
         box.hidden = true;
-        if (rep.action === 'spell') setDetectMode('spell');
       });
       box.appendChild(b);
     });
