@@ -12,7 +12,7 @@
   function homeVisible() { return home && !home.hidden && document.visibilityState === 'visible'; }
 
   // ---------------------------------------------------------------
-  // Rotating headline word: voice / आवाज़ / ಧ್ವನಿ / குரல் / voz / voix
+  // Rotating headline word: the language names the phone can speak
   // ---------------------------------------------------------------
   (function rotator() {
     var root = document.getElementById('rotator');
@@ -198,7 +198,7 @@
       ctx.moveTo(minX + k, maxY); ctx.lineTo(minX, maxY); ctx.lineTo(minX, maxY - k);
       ctx.stroke();
       if (label) {
-        ctx.font = '600 13px Manrope, system-ui, sans-serif';
+        ctx.font = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
         var tw = ctx.measureText(label).width + 18;
         ctx.fillStyle = confirm > 0 ? 'rgba(240, 194, 123, 0.95)' : 'rgba(241, 234, 221, 0.14)';
         ctx.fillRect(minX, minY - 28, tw, 22);
