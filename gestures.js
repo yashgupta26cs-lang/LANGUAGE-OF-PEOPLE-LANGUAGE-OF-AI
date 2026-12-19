@@ -246,7 +246,7 @@
         ctx.lineTo(lm[c[1]].x * w, lm[c[1]].y * h);
       });
       ctx.stroke();
-      ctx.fillStyle = color || '#E9DFC9';
+      ctx.fillStyle = color || '#F7F0E6';
       ctx.beginPath();
       lm.forEach(function (p) {
         ctx.moveTo(p.x * w + r, p.y * h);

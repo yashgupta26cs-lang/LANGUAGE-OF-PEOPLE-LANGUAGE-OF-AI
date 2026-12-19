@@ -533,7 +533,7 @@
 
   function processHands(hands, now) {
     if (state.capturing) {
-      G.drawHands(ctx, hands, el.overlay.width, el.overlay.height, '#E9DFC9');
+      G.drawHands(ctx, hands, el.overlay.width, el.overlay.height, '#F7F0E6');
       return;
     }
     var match = null, source = '';
@@ -546,7 +546,7 @@
       }
     }
     var r = stabilizer.update(match ? match.id : null, now);
-    var color = r.status === 'confirmed' ? '#6FCFA6' : '#E9DFC9';
+    var color = r.status === 'confirmed' ? '#FFB627' : '#F7F0E6';
     G.drawHands(ctx, hands, el.overlay.width, el.overlay.height, color);
     showDetection(match, source, r, hands.length > 0);
     if (r.fired && match) onSignConfirmed(match.text);

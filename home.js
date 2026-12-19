@@ -12,7 +12,7 @@
   function homeVisible() { return home && !home.hidden && document.visibilityState === 'visible'; }
 
   // ---------------------------------------------------------------
-  // Rotating headline word: the language names the phone can speak
+  // Rotating headline word: voice / आवाज़ / ಧ್ವನಿ / குரல் / voz / voix
   // ---------------------------------------------------------------
   (function rotator() {
     var root = document.getElementById('rotator');
@@ -164,13 +164,13 @@
       ctx.beginPath();
       [0, 1, 5, 9, 13, 17].forEach(function (i, n) { var q = pts[i]; if (n) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
       ctx.closePath();
-      ctx.fillStyle = 'rgba(169, 199, 177, 0.06)';
+      ctx.fillStyle = 'rgba(185, 176, 255, 0.06)';
       ctx.fill();
       // bones
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.lineWidth = 2.2;
-      ctx.strokeStyle = confirm > 0 ? 'rgba(240, 194, 123,' + (0.55 + confirm * 0.35) + ')' : 'rgba(169, 199, 177, 0.75)';
+      ctx.strokeStyle = confirm > 0 ? 'rgba(255, 182, 39,' + (0.55 + confirm * 0.35) + ')' : 'rgba(185, 176, 255, 0.75)';
       ctx.beginPath();
       CONN.forEach(function (c) { ctx.moveTo(pts[c[0]][0], pts[c[0]][1]); ctx.lineTo(pts[c[1]][0], pts[c[1]][1]); });
       ctx.stroke();
@@ -179,8 +179,8 @@
         var tip = i === 4 || i === 8 || i === 12 || i === 16 || i === 20;
         ctx.beginPath();
         ctx.arc(pts[i][0], pts[i][1], tip ? 4.2 : 3, 0, Math.PI * 2);
-        ctx.fillStyle = tip ? '#F0C27B' : '#F1EADD';
-        if (tip) { ctx.shadowColor = 'rgba(240, 194, 123, 0.9)'; ctx.shadowBlur = 12; }
+        ctx.fillStyle = tip ? '#FFB627' : '#F7F0E6';
+        if (tip) { ctx.shadowColor = 'rgba(255, 182, 39, 0.9)'; ctx.shadowBlur = 12; }
         ctx.fill();
         ctx.shadowBlur = 0;
       }
@@ -188,7 +188,7 @@
       var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
       pts.forEach(function (q) { minX = Math.min(minX, q[0]); minY = Math.min(minY, q[1]); maxX = Math.max(maxX, q[0]); maxY = Math.max(maxY, q[1]); });
       minX -= 22; minY -= 22; maxX += 22; maxY += 14;
-      var col = confirm > 0 ? 'rgba(240, 194, 123, 0.9)' : 'rgba(241, 234, 221, 0.35)';
+      var col = confirm > 0 ? 'rgba(255, 182, 39, 0.9)' : 'rgba(247, 240, 230, 0.35)';
       ctx.strokeStyle = col; ctx.lineWidth = 1.5;
       var k = 14;
       ctx.beginPath();
@@ -198,11 +198,11 @@
       ctx.moveTo(minX + k, maxY); ctx.lineTo(minX, maxY); ctx.lineTo(minX, maxY - k);
       ctx.stroke();
       if (label) {
-        ctx.font = '600 13px "Atkinson Hyperlegible Next", system-ui, sans-serif';
+        ctx.font = '600 13px Manrope, system-ui, sans-serif';
         var tw = ctx.measureText(label).width + 18;
-        ctx.fillStyle = confirm > 0 ? 'rgba(240, 194, 123, 0.95)' : 'rgba(241, 234, 221, 0.14)';
+        ctx.fillStyle = confirm > 0 ? 'rgba(255, 182, 39, 0.95)' : 'rgba(247, 240, 230, 0.14)';
         ctx.fillRect(minX, minY - 28, tw, 22);
-        ctx.fillStyle = confirm > 0 ? '#1A0E08' : 'rgba(241, 234, 221, 0.85)';
+        ctx.fillStyle = confirm > 0 ? '#1A0E08' : 'rgba(247, 240, 230, 0.85)';
         ctx.fillText(label, minX + 9, minY - 12.5);
       }
     }
@@ -319,7 +319,7 @@
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
       btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#11211B' : '#0F1D18');
+      if (meta) meta.setAttribute('content', dark ? '#120F2B' : '#EFEAFB');
     }
     btn.addEventListener('click', function () {
       var dark = root.getAttribute('data-theme') !== 'dark';
@@ -327,7 +327,7 @@
         root.classList.add('theme-anim');
         setTimeout(function () { root.classList.remove('theme-anim'); }, 600);
       }
-      if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+      root.setAttribute('data-theme', dark ? 'dark' : 'light');
       try { localStorage.setItem('ala_theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
       sync();
     });
