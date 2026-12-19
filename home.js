@@ -89,6 +89,7 @@
     var W = 560, H = 460;
 
     // Pose: curl per finger (index, middle, ring, pinky), spread (deg), thumb {a: angle from up, c: curl}, rot (deg)
+    var followState = { x: 0, y: 0 };
     var POSES = [
       { text: 'Hello',               f: [0, 0, 0, 0],          s: [-14, -4, 6, 16], t: { a: -58, c: 0 },   rot: 0 },
       { text: 'I need water',        f: [0, 0, 1, 1],          s: [-12, 8, 0, 0],   t: { a: 30, c: .55 },  rot: 0 },
@@ -134,12 +135,12 @@
         }
       }
       // gentle "alive" sway
-      var sway = reduceMotion ? 0 : Math.sin(time / 900) * 0.025 + (p.rot || 0) * Math.PI / 180;
-      var bob = reduceMotion ? 0 : Math.sin(time / 1300) * 4;
+      var sway = reduceMotion ? 0 : Math.sin(time / 900) * 0.025 + (p.rot || 0) * Math.PI / 180 + followState.x * 0.42;
+      var bob = reduceMotion ? 0 : Math.sin(time / 1300) * 4 + followState.y * 26;
       var cx = 282, cy = 330, cs = Math.cos(sway), sn = Math.sin(sway);
       for (var i = 0; i < 21; i++) {
         var dx = pts[i][0] - cx, dy = pts[i][1] - cy;
-        pts[i] = [cx + dx * cs - dy * sn, cy + dx * sn + dy * cs + bob];
+        pts[i] = [cx + dx * cs - dy * sn + followState.x * 40, cy + dx * sn + dy * cs + bob];
       }
       return pts;
     }
@@ -217,6 +218,23 @@
     fit();
     window.addEventListener('resize', fit);
 
+    // The hand turns and leans toward the visitor's mouse or finger.
+    var follow = { x: 0, y: 0, tx: 0, ty: 0, active: false };
+    var hero = document.querySelector('.hero');
+    function onPointer(e) {
+      var r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      follow.tx = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.45)));
+      follow.ty = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.45)));
+      follow.active = true;
+    }
+    if (hero && !reduceMotion) {
+      hero.addEventListener('pointermove', onPointer, { passive: true });
+      hero.addEventListener('pointerdown', onPointer, { passive: true });
+      hero.addEventListener('pointerleave', function () { follow.tx = 0; follow.ty = 0; follow.active = false; });
+    }
+
     var MOVE = 700, HOLD = 1800, FILL = 900, CYCLE = MOVE + HOLD;
     var start = performance.now(), lastIdx = -1, running = true;
 
@@ -224,6 +242,9 @@
       if (!running) return;
       requestAnimationFrame(frame);
       if (!homeVisible()) { start += 16; return; }
+      follow.x += (follow.tx - follow.x) * 0.08;
+      follow.y += (follow.ty - follow.y) * 0.08;
+      followState.x = follow.x; followState.y = follow.y;
       var t = Math.max(0, now - start), idx = Math.floor(t / CYCLE) % POSES.length, local = t % CYCLE;
       var prev = POSES[(idx + POSES.length - 1) % POSES.length], cur = POSES[idx];
       var pose = local < MOVE ? lerpPose(prev, cur, ease(local / MOVE)) : cur;
@@ -254,5 +275,85 @@
       }).observe(canvas);
     }
     requestAnimationFrame(frame);
+  })();
+  // ---------------------------------------------------------------
+  // Scroll story: the phone mockup follows the step in view
+  // ---------------------------------------------------------------
+  (function story() {
+    var phone = document.getElementById('storyPhone');
+    var steps = document.querySelectorAll('.story-step');
+    var dots = document.querySelectorAll('.story-dots i');
+    if (!phone || !steps.length) return;
+    function setStep(n) {
+      phone.setAttribute('data-step', n);
+      steps.forEach(function (st) { st.classList.toggle('is-active', st.getAttribute('data-step') === n); });
+      dots.forEach(function (d, i) { d.classList.toggle('on', String(i + 1) === n); });
+    }
+    if (!('IntersectionObserver' in window)) return;
+    var small = window.matchMedia && window.matchMedia('(max-width: 900px)');
+    // Desktop: the sticky phone follows the step in the middle of the screen.
+    var io = new IntersectionObserver(function (entries) {
+      if (small && small.matches) return;
+      entries.forEach(function (en) { if (en.isIntersecting) setStep(en.target.getAttribute('data-step')); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach(function (st) { io.observe(st); });
+    // Phones: all steps are listed, and the phone plays them in a loop while visible.
+    var visible = false, n = 1;
+    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }, { threshold: 0.3 }).observe(phone);
+    setInterval(function () {
+      if (!small || !small.matches || !visible || reduceMotion || !homeVisible()) return;
+      n = n % 3 + 1;
+      setStep(String(n));
+    }, 2800);
+  })();
+
+  // ---------------------------------------------------------------
+  // Light / dark theme switch (remembered on this device)
+  // ---------------------------------------------------------------
+  (function theme() {
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    var root = document.documentElement;
+    function sync() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#11211B' : '#0F1D18');
+    }
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') !== 'dark';
+      if (!reduceMotion) {
+        root.classList.add('theme-anim');
+        setTimeout(function () { root.classList.remove('theme-anim'); }, 600);
+      }
+      if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+      try { localStorage.setItem('ala_theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+      sync();
+    });
+    sync();
+  })();
+
+  // ---------------------------------------------------------------
+  // Magnetic buttons: ease slightly toward the cursor (mouse only)
+  // ---------------------------------------------------------------
+  (function magnets() {
+    if (reduceMotion || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    document.querySelectorAll('.home .btn').forEach(function (b) {
+      b.classList.add('magnet');
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        var x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        var y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        b.classList.add('pulling');
+        b.style.setProperty('--mx', (x * 7).toFixed(1) + 'px');
+        b.style.setProperty('--my', (y * 5).toFixed(1) + 'px');
+      });
+      b.addEventListener('pointerleave', function () {
+        b.classList.remove('pulling');
+        b.style.setProperty('--mx', '0px');
+        b.style.setProperty('--my', '0px');
+      });
+    });
   })();
 })();

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.className += ' js';</script>
+  <script>document.documentElement.className += ' js';try{if(localStorage.getItem('ala_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
   <!-- Line icons: one family, 24px grid, 1.5 stroke -->
@@ -33,6 +33,9 @@
       <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
       <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 4.5V9H9"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></symbol>
       <symbol id="i-captions" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17zM7 11h4M13 11h4M7 14.5h7M16 14.5h1"/></symbol>
     </defs>
   </svg>
@@ -53,7 +56,11 @@
             <a href="#how" class="nav-link" data-scroll="how">How It Works</a>
             <a href="#guide" class="nav-link" data-scroll="guide">Sign Guide</a>
             <a href="#teach" class="nav-link" data-scroll="teach">Teach a Sign</a>
-            <button type="button" class="btn btn-clay btn-sm js-launch">Launch Translator</button>
+            <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch to dark theme" aria-pressed="false">
+              <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+              <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            </button>
+            <button type="button" class="btn btn-clay btn-sm js-launch">Launch<span class="launch-long">&nbsp;Translator</span></button>
           </nav>
         </div>
       </header>
@@ -118,24 +125,53 @@
           <div class="section-head" data-reveal>
             <p class="eyebrow">How it works</p>
             <h2 id="howTitle">A conversation in <em>three</em> simple steps.</h2>
+            <p class="section-sub story-hint">Scroll to watch it happen.</p>
           </div>
-          <ol class="steps">
-            <li class="step" data-reveal>
-              <div class="photo step-photo"><img src="assets/step-sign.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="Two friends signing with raised hands against a bright sky" style="object-position:50% 80%"><span class="step-num">01</span></div>
-              <h3>Show a Sign</h3>
-              <p>Hold a sign steady in front of your camera. Both hands are tracked, right on your device.</p>
-            </li>
-            <li class="step" data-reveal style="--d:.1s">
-              <div class="photo step-photo"><img src="assets/step-heard.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="A person holding a smartphone in soft daylight" style="object-position:62% 50%"><span class="step-num">02</span></div>
-              <h3>Heard Instantly</h3>
-              <p>Your sign is spoken aloud in the most natural voice your device has, in the language you choose.</p>
-            </li>
-            <li class="step" data-reveal style="--d:.2s">
-              <div class="photo step-photo"><img src="assets/step-reply.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Two people talking across a table over coffee" style="object-position:50% 40%"><span class="step-num">03</span></div>
-              <h3>Read Their Reply</h3>
-              <p>Their spoken answer appears as large live captions you can read at a glance.</p>
-            </li>
-          </ol>
+          <div class="story">
+            <div class="story-phone-col" aria-hidden="true">
+              <div class="phone" id="storyPhone" data-step="1">
+                <span class="phone-notch"></span>
+                <div class="phone-screen">
+                  <div class="ps ps-1">
+                    <span class="ps-chip"><i></i>Camera on</span>
+                    <svg class="ps-hand" viewBox="-40 -60 240 310"><path class="bones" d="M103 230L68 198M68 198L36 178M36 178L7 160M7 160L-17 145M103 230L59 106M59 106L45 50M45 50L37 15M37 15L30 -13M59 106L90 97M90 97L86 34M86 34L83 -6M83 -6L81 -37M90 97L120 104M120 104L126 46M126 46L130 10M130 10L133 -19M120 104L146 121M146 121L158 77M158 77L166 49M166 49L173 25M103 230L146 121"/><circle cx="103" cy="230" r="3"/><circle cx="68" cy="198" r="3"/><circle cx="36" cy="178" r="3"/><circle cx="7" cy="160" r="3"/><circle cx="-17" cy="145" r="4" class="tip"/><circle cx="59" cy="106" r="3"/><circle cx="45" cy="50" r="3"/><circle cx="37" cy="15" r="3"/><circle cx="30" cy="-13" r="4" class="tip"/><circle cx="90" cy="97" r="3"/><circle cx="86" cy="34" r="3"/><circle cx="83" cy="-6" r="3"/><circle cx="81" cy="-37" r="4" class="tip"/><circle cx="120" cy="104" r="3"/><circle cx="126" cy="46" r="3"/><circle cx="130" cy="10" r="3"/><circle cx="133" cy="-19" r="4" class="tip"/><circle cx="146" cy="121" r="3"/><circle cx="158" cy="77" r="3"/><circle cx="166" cy="49" r="3"/><circle cx="173" cy="25" r="4" class="tip"/></svg>
+                    <span class="ps-status">Hold steady</span>
+                    <span class="ps-hold"><i></i></span>
+                  </div>
+                  <div class="ps ps-2">
+                    <span class="ps-label">Spoken aloud</span>
+                    <span class="ps-big">Hello</span>
+                    <span class="ps-big ps-small" lang="hi">नमस्ते</span>
+                    <span class="wave on"><i></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="ps ps-3">
+                    <span class="ps-label">Their reply</span>
+                    <span class="ps-bubble">Hi! Nice to meet you.</span>
+                    <span class="ps-bubble ps-bubble-2">How can I help you today?</span>
+                    <span class="ps-mic"><span class="wave on"><i></i><i></i><i></i><i></i><i></i></span>Listening</span>
+                  </div>
+                </div>
+              </div>
+              <div class="story-dots"><i class="on"></i><i></i><i></i></div>
+            </div>
+            <ol class="story-steps">
+              <li class="story-step is-active" data-step="1">
+                <span class="story-num">01</span>
+                <h3>Show a Sign</h3>
+                <p>Hold a sign steady in front of your camera. Both hands are tracked right on your device, and a thin bar fills as the sign is confirmed.</p>
+              </li>
+              <li class="story-step" data-step="2">
+                <span class="story-num">02</span>
+                <h3>Heard Instantly</h3>
+                <p>Your sign is spoken aloud in a natural voice, in English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi or Bengali.</p>
+              </li>
+              <li class="story-step" data-step="3">
+                <span class="story-num">03</span>
+                <h3>Read Their Reply</h3>
+                <p>When they answer, their words appear as large live captions you can read at a glance.</p>
+              </li>
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -150,6 +186,37 @@
             <div class="fact" data-reveal style="--d:.24s"><dt><span class="count-up" data-to="20" data-suffix="">20</span></dt><dd>Languages for spoken replies and live captions</dd></div>
           </dl>
           <p class="facts-note" data-reveal>September 23 is the International Day of Sign Languages, recognised by the United Nations.</p>
+        </div>
+      </section>
+
+      <!-- PEOPLE -->
+      <section class="section people" aria-labelledby="peopleTitle">
+        <div class="wrap">
+          <div class="section-head split" data-reveal>
+            <div>
+              <p class="eyebrow">Everyday moments</p>
+              <h2 id="peopleTitle">Made for the places <em>life happens.</em></h2>
+            </div>
+            <p class="section-sub">Buying vegetables, answering a teacher, talking with grandparents. ALL-LANGUAGE-AI fits in your pocket, so every conversation can go both ways.</p>
+          </div>
+          <div class="people-grid">
+            <figure class="person tall" data-reveal>
+              <div class="photo wipe"><img src="assets/people-market.jpg" width="900" height="1350" loading="lazy" decoding="async" alt="A woman in a bright sari walking through a busy market at golden hour"></div>
+              <figcaption><span>01</span>At the market</figcaption>
+            </figure>
+            <figure class="person" data-reveal style="--d:.08s">
+              <div class="photo wipe"><img src="assets/people-school.jpg" width="900" height="600" loading="lazy" decoding="async" alt="A schoolgirl in uniform standing with her classmates" style="object-position:40% 40%"></div>
+              <figcaption><span>02</span>In the classroom</figcaption>
+            </figure>
+            <figure class="person tall" data-reveal style="--d:.16s">
+              <div class="photo wipe"><img src="assets/people-family.jpg" width="900" height="1350" loading="lazy" decoding="async" alt="A grandmother smiling with a small child at home"></div>
+              <figcaption><span>03</span>With family</figcaption>
+            </figure>
+            <figure class="person" data-reveal style="--d:.24s">
+              <div class="photo wipe"><img src="assets/people-talk.jpg" width="900" height="600" loading="lazy" decoding="async" alt="A woman and a man laughing together in conversation"></div>
+              <figcaption><span>04</span>With friends</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -176,7 +243,7 @@
       <!-- TEACH -->
       <section class="section teach" id="teach" aria-labelledby="teachTitle">
         <div class="wrap teach-grid">
-          <div class="photo teach-photo" data-reveal>
+          <div class="photo teach-photo wipe" data-reveal>
             <img src="assets/hero-hands.jpg" width="1400" height="2100" loading="lazy" decoding="async" alt="Two hands raised together in warm natural light">
           </div>
           <div class="teach-copy" data-reveal style="--d:.1s">
@@ -185,7 +252,7 @@
             <p class="lead-dark">Indian, American, British, or a sign only your family uses. Show it to the camera for a second, type what it should say in any language, and it's yours.</p>
             <ul class="ticks">
               <li>Works with one hand or two</li>
-              <li>Say it in Hindi, Kannada, Tamil, English or any language</li>
+              <li>Make it say anything, in Hindi, Kannada, Tamil, English or any language</li>
               <li>Saved privately in your browser</li>
               <li>Export and share sign packs with family or a classroom</li>
             </ul>
@@ -269,6 +336,19 @@
             <div class="card-head">
               <h2 id="spokenHeading">Spoken Output</h2>
               <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <label class="lang-pick" for="outLangSelect"><span class="sr-only">Speak my signs in</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg>
+                <select id="outLangSelect">
+                  <option value="en">English</option>
+                  <option value="hi-IN">हिन्दी Hindi</option>
+                  <option value="kn-IN">ಕನ್ನಡ Kannada</option>
+                  <option value="ta-IN">தமிழ் Tamil</option>
+                  <option value="te-IN">తెలుగు Telugu</option>
+                  <option value="ml-IN">മലയാളം Malayalam</option>
+                  <option value="mr-IN">मराठी Marathi</option>
+                  <option value="bn-IN">বাংলা Bengali</option>
+                </select>
+              </label>
               <button type="button" id="btnRepeat" class="btn-icon" aria-label="Say it again"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></button>
             </div>
             <p id="spokenText" class="say-text placeholder" aria-live="polite">Your signs will appear here.</p>
@@ -415,6 +495,7 @@
 
   <script src="gestures.js" defer></script>
   <script src="trainer.js" defer></script>
+  <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
   <script src="home.js" defer></script>
 </body>

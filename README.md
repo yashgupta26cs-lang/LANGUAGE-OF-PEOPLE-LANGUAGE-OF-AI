@@ -56,6 +56,8 @@ The top bar has **Home**, one-tap **Camera** (with a flip button on phones), **M
 | Little finger up | I need the washroom |
 | Both fists | I am not feeling well |
 
+**Speak in your language:** pick English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi or Bengali from the globe menu on the Spoken Output panel. Built-in signs, Quick Speak and SOS are then spoken in that language with a matching voice (translations live in `i18n.js`; native-speaker corrections welcome). Custom signs are spoken exactly as you typed them.
+
 **Voice:** the app ranks the voices installed on your device and picks the most natural one for your language (Edge "Natural" voices, Google voices, Apple Premium/Enhanced/Siri voices). On Windows, Microsoft Edge has the best natural voices, including Indian English and Hindi. You can change the voice and hear a preview under **Voice Settings**.
 
 A sign must be held for 850 ms before it is spoken, with a 2 s pause before the same sign repeats. Custom signs are checked before the built-in ones. The only sound the app makes is the spoken voice.
@@ -69,7 +71,8 @@ Everything runs on your device. Video, audio and custom signs never leave it. Th
 | File | Purpose |
 |---|---|
 | `index.html` | Home page, live translator screen and tools panel |
-| `home.js` | Home page motion: animated hand-tracking demo, rotating headline, counters |
+| `home.js` | Home page motion: hand demo that follows the cursor, scroll story, rotating headline, counters, light/dark switch, magnetic buttons |
+| `i18n.js` | Indian-language translations of built-in phrases |
 | `styles.css` | Forest night and cream design system, motion, responsive layout |
 | `assets/` | Editorial photography (Unsplash License) |
 | `app.js` | Screens, drawer, camera/mic/location, MediaPipe runner, speech in and out, sentence builder, SOS |

@@ -45,6 +45,7 @@
     customList: $('customList'), customCount: $('customCount'),
     btnExport: $('btnExport'), btnImport: $('btnImport'), importFile: $('importFile'),
     quickGrid: $('quickGrid'), btnSOS: $('btnSOS'), sosState: $('sosState'),
+    outLangSelect: $('outLangSelect'),
     spokenCard: $('spokenCard'), replyCard: $('replyCard'), homeGuide: $('homeGuide'), siteHeader: $('siteHeader')
   };
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -59,8 +60,14 @@
     locOn: false, locBusy: false, location: null, geoToken: 0,
     autoSpeak: true, sentence: [], lastSpoken: '',
     voices: [], userPickedVoice: false, speechPrimed: false,
-    capturing: false
+    capturing: false,
+    outLang: 'en' // language signs and quick phrases are spoken in
   };
+  var OUT_LANGS = ['en', 'hi-IN', 'kn-IN', 'ta-IN', 'te-IN', 'ml-IN', 'mr-IN', 'bn-IN'];
+  function baseLang(tag) { return String(tag || '').toLowerCase().split(/[-_]/)[0]; }
+  function outText(text) {
+    return window.ALAPhrases ? window.ALAPhrases.translate(text, state.outLang) : text;
+  }
   var stabilizer = new G.Stabilizer(G.HOLD_MS, G.COOLDOWN_MS);
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   var hasTTS = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
@@ -98,7 +105,8 @@
         rate: parseFloat(el.rateRange.value),
         autoSpeak: state.autoSpeak,
         voiceURI: state.userPickedVoice ? el.voiceSelect.value : '',
-        lang: el.langSelect.value
+        lang: el.langSelect.value,
+        outLang: state.outLang
       }));
     } catch (e) { /* storage blocked: settings stay for this visit only */ }
   }
@@ -144,7 +152,8 @@
     if (!text) return;
     hooks = hooks || {};
     state.lastSpoken = text;
-    setText(el.spokenText, text, false);
+    var said = outText(text);
+    setText(el.spokenText, said, false);
     if (!hasTTS) {
       notice('This browser cannot speak aloud (no speech synthesis). Text is shown on screen.', true);
       if (hooks.end) hooks.end();
@@ -155,8 +164,13 @@
     var token = {};
     currentUtterance = token;
     var v = selectedVoice();
+    var outLang = state.outLang;
+    if (outLang !== 'en' && (!v || baseLang(v.lang) !== baseLang(outLang))) {
+      v = bestVoiceFor(outLang);
+      if (!v) warnNoVoice(outLang);
+    }
     var rate = parseFloat(el.rateRange.value) || 1;
-    var chunks = splitSpeech(text);
+    var chunks = splitSpeech(said);
     var ended = false;
     var finish = function () {
       if (ended) return;
@@ -166,7 +180,7 @@
     };
     var utts = chunks.map(function (chunk, i) {
       var u = new SpeechSynthesisUtterance(chunk);
-      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = el.langSelect.value; }
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = outLang !== 'en' ? outLang : el.langSelect.value; }
       u.rate = rate;
       u.pitch = 1;
       u.volume = 1;
@@ -229,13 +243,24 @@
       el.voiceSelect.value = saved;
       state.userPickedVoice = true;
     } else {
-      pickVoiceForLang(el.langSelect.value || navigator.language || 'en-IN');
+      pickVoiceForLang(state.outLang !== 'en' ? state.outLang : (el.langSelect.value || navigator.language || 'en-IN'));
     }
   }
   function hasVoice(uri) { return state.voices.some(function (v) { return v.voiceURI === uri; }); }
 
-  /** Selects the best installed voice for a BCP-47 tag. Returns the voice or null. */
-  function pickVoiceForLang(lang) {
+  var warnedNoVoice = {};
+  function warnNoVoice(lang) {
+    if (warnedNoVoice[lang]) return;
+    warnedNoVoice[lang] = true;
+    notice('This device has no ' + outLangName(lang) + ' voice yet, so the text is shown on screen. On Windows, open this site in Microsoft Edge, or add the language under Settings > Time & language > Speech.', true, 12000);
+  }
+  function outLangName(lang) {
+    var opt = Array.prototype.filter.call(el.outLangSelect.options, function (o) { return o.value === lang; })[0];
+    return opt ? opt.textContent.replace(/^\S+\s/, '') : lang;
+  }
+
+  /** Best installed voice for a BCP-47 tag, without changing the voice list. */
+  function bestVoiceFor(lang) {
     if (!state.voices.length || !lang) return null;
     var tag = lang.toLowerCase().replace('_', '-');
     var base = tag.split('-')[0];
@@ -244,10 +269,16 @@
     var same = state.voices.filter(function (v) { return norm(v).split('-')[0] === base; });
     var pool = exact.length ? exact : same;
     if (!pool.length) return null;
-    var best = pool.slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); })[0];
-    el.voiceSelect.value = best.voiceURI;
+    return pool.slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); })[0];
+  }
+
+  /** Selects the best installed voice for a BCP-47 tag. Returns the voice or null. */
+  function pickVoiceForLang(lang) {
+    var best = bestVoiceFor(lang);
+    if (best) el.voiceSelect.value = best.voiceURI;
     return best;
   }
+
 
   // =====================================================================
   // SENTENCE BUILDER + OUTPUT MODE
@@ -605,9 +636,11 @@
     if (!lang) return;
     ensureLangOption(lang);
     el.langSelect.value = lang;
-    var v = state.userPickedVoice ? null : pickVoiceForLang(lang);
-    var voiceNote = state.userPickedVoice ? 'Your chosen voice is kept.'
-      : v ? 'Voice: ' + v.name + '.' : 'This device has no ' + langName(lang) + ' voice, so the current voice is kept.';
+    // Captions follow the region. Spoken output keeps its own language, so the
+    // voice always matches the words; suggest switching if a translation exists.
+    var canSpeak = OUT_LANGS.some(function (o) { return o !== 'en' && baseLang(o) === baseLang(lang); });
+    var voiceNote = baseLang(state.outLang) === baseLang(lang) ? ''
+      : canSpeak ? 'Tip: choose ' + langName(lang) + ' next to Spoken Output to speak your signs in it.' : '';
     el.locInfo.textContent = (why ? 'You are in ' + why + '. ' : '') + 'Suggested language: ' + langName(lang) + '. ' + voiceNote;
     saveSettings();
     restartMicIfOn();
@@ -706,12 +739,12 @@
 
   function speakSOS() {
     primeSpeech();
-    var msg = 'Emergency, I need help.';
+    var msg = outText('Emergency, I need help.');
     if (state.locOn && state.location) {
       var L = state.location;
       var label = locationLabel();
-      if (label) msg += ' I am near ' + label + '.';
-      msg += ' My latitude is ' + L.lat.toFixed(5) + ', longitude ' + L.lon.toFixed(5) + '.';
+      if (label) msg += ' ' + outText('I am near') + ' ' + label + '.';
+      msg += ' ' + outText('My latitude is') + ' ' + L.lat.toFixed(5) + ', ' + outText('longitude') + ' ' + L.lon.toFixed(5) + '.';
     } else {
       notice('Tip: turn on Location so SOS can also say where you are.', true, 8000);
       el.btnLocation.classList.add('attention');
@@ -1185,7 +1218,7 @@
   el.btnSpeakAll.addEventListener('click', function () {
     primeSpeech();
     if (!state.sentence.length) { notice('Nothing here yet. Sign something first.', false, 3000); return; }
-    speak(state.sentence.join('. '));
+    speak(state.sentence.map(outText).join('. '));
   });
   el.btnRepeat.addEventListener('click', function () {
     primeSpeech();
@@ -1197,6 +1230,15 @@
   el.modeSentence.addEventListener('click', function () { setMode(false); });
 
   el.voiceSelect.addEventListener('change', function () { state.userPickedVoice = true; saveSettings(); });
+  el.outLangSelect.addEventListener('change', function () {
+    state.outLang = OUT_LANGS.indexOf(el.outLangSelect.value) >= 0 ? el.outLangSelect.value : 'en';
+    state.userPickedVoice = false; // follow the new language with its best voice
+    pickVoiceForLang(state.outLang !== 'en' ? state.outLang : (el.langSelect.value || 'en-IN'));
+    saveSettings();
+    if (state.lastSpoken) setText(el.spokenText, outText(state.lastSpoken), false);
+    primeSpeech();
+    speak(state.outLang === 'en' ? 'Hello' : 'Namaste');
+  });
   var btnPreviewVoice = $('btnPreviewVoice');
   if (btnPreviewVoice) btnPreviewVoice.addEventListener('click', function () {
     primeSpeech();
@@ -1244,6 +1286,8 @@
       var match = Array.prototype.filter.call(el.langSelect.options, function (o) { return o.value.toLowerCase() === nav.toLowerCase(); })[0];
       if (match) el.langSelect.value = match.value;
     }
+    if (OUT_LANGS.indexOf(s.outLang) >= 0) state.outLang = s.outLang;
+    el.outLangSelect.value = state.outLang;
     setMode(s.autoSpeak !== false);
     renderSentence();
     renderBuiltins();
