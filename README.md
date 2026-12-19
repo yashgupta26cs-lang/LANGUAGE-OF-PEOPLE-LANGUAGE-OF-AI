@@ -50,6 +50,13 @@ The top bar has **Home**, one-tap **Camera** (with a flip button on phones), **M
 | Call-me | Please call someone |
 | I-love-you | Thank you |
 | Both hands open | Stop, please listen |
+| Namaste (palms pressed together) | Namaste |
+| L shape (thumb out, index up) | Excuse me |
+| Three fingers up | I am hungry |
+| Little finger up | I need the washroom |
+| Both fists | I am not feeling well |
+
+**Voice:** the app ranks the voices installed on your device and picks the most natural one for your language (Edge "Natural" voices, Google voices, Apple Premium/Enhanced/Siri voices). On Windows, Microsoft Edge has the best natural voices, including Indian English and Hindi. You can change the voice and hear a preview under **Voice Settings**.
 
 A sign must be held for 850 ms before it is spoken, with a 2 s pause before the same sign repeats. Custom signs are checked before the built-in ones. The only sound the app makes is the spoken voice.
 
@@ -61,8 +68,9 @@ Everything runs on your device. Video, audio and custom signs never leave it. Th
 
 | File | Purpose |
 |---|---|
-| `index.html` | Home screen, live translator screen and tools drawer |
-| `styles.css` | Editorial alabaster and ink design system, motion, responsive layout |
+| `index.html` | Home page, live translator screen and tools panel |
+| `home.js` | Home page motion: animated hand-tracking demo, rotating headline, counters |
+| `styles.css` | Forest night and cream design system, motion, responsive layout |
 | `assets/` | Editorial photography (Unsplash License) |
 | `app.js` | Screens, drawer, camera/mic/location, MediaPipe runner, speech in and out, sentence builder, SOS |
 | `gestures.js` | Wrist-relative normalized landmark math, 10-sign classifier, hold-to-confirm stabilizer |

@@ -3,15 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F6F3EE">
+  <meta name="theme-color" content="#0F1D18">
   <meta name="description" content="ALL-LANGUAGE-AI turns sign language into spoken voice, and spoken replies into live captions. Free, private, and it runs in your browser.">
   <title>ALL-LANGUAGE-AI | Every gesture deserves a voice</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2317191C%27/%3E%3Cpath d=%27M9 22V12m5 10V9m5 13V11m4 11v-7%27 stroke=%27%23F6F3EE%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%230F1D18%27/%3E%3Cpath d=%27M9 22V12m5 10V9m5 13V11m4 11v-7%27 stroke=%27%23E9774A%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="image" href="assets/hero-hands.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.className += ' js';</script>
 </head>
@@ -47,62 +46,92 @@
       <header class="site-header" id="siteHeader">
         <div class="wrap header-inner">
           <a class="brand" href="#top" data-scroll="top" aria-label="ALL-LANGUAGE-AI, back to top">
-            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             <span class="brand-word">ALL-LANGUAGE-AI</span>
           </a>
           <nav class="site-nav" aria-label="Primary">
             <a href="#how" class="nav-link" data-scroll="how">How It Works</a>
             <a href="#guide" class="nav-link" data-scroll="guide">Sign Guide</a>
-            <button type="button" class="btn btn-ink btn-sm js-launch">Launch Translator</button>
+            <a href="#teach" class="nav-link" data-scroll="teach">Teach a Sign</a>
+            <button type="button" class="btn btn-clay btn-sm js-launch">Launch Translator</button>
           </nav>
         </div>
       </header>
 
-      <section class="hero wrap" id="top" aria-labelledby="homeTitle">
-        <div class="hero-copy">
-          <p class="eyebrow" data-enter>Language of people = language of AI</p>
-          <h1 id="homeTitle" data-enter>Every gesture deserves a <em>voice.</em></h1>
-          <p class="lead" data-enter>Sign to your camera and ALL-LANGUAGE-AI speaks your words aloud. When someone answers, their reply appears as clear live captions.</p>
-          <div class="cta-row" data-enter>
-            <button type="button" id="btnStart" class="btn btn-accent btn-lg">Let's Start <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            <a href="#guide" class="btn btn-ghost btn-lg" data-scroll="guide">View Sign Guide</a>
+      <!-- HERO -->
+      <section class="hero" id="top" aria-labelledby="homeTitle">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow" data-enter><span class="live-dot" aria-hidden="true"></span>Language of people = language of AI</p>
+            <h1 id="homeTitle" data-enter>
+              <span class="h1-line">Every gesture</span>
+              <span class="h1-line">deserves a</span>
+              <span class="rotator" id="rotator" aria-label="voice">
+                <span class="rot-word is-on" lang="en">voice.</span>
+                <span class="rot-word" lang="hi">आवाज़.</span>
+                <span class="rot-word" lang="kn">ಧ್ವನಿ.</span>
+                <span class="rot-word" lang="ta">குரல்.</span>
+                <span class="rot-word" lang="es">voz.</span>
+                <span class="rot-word" lang="fr">voix.</span>
+              </span>
+            </h1>
+            <p class="lead" data-enter>Sign to your camera and your words are spoken aloud in a natural voice. When someone replies, their words appear as big live captions. No app, no account, nothing uploaded.</p>
+            <div class="cta-row" data-enter>
+              <button type="button" id="btnStart" class="btn btn-clay btn-lg">Let's Start <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <a href="#guide" class="btn btn-outline-light btn-lg" data-scroll="guide">View Sign Guide</a>
+            </div>
           </div>
-          <ul class="hero-facts" data-enter aria-label="Highlights">
-            <li>Free to use</li>
-            <li>Runs in your browser</li>
-            <li>Any sign language</li>
-          </ul>
+
+          <!-- Live demo: an animated hand-tracking preview -->
+          <figure class="demo" data-enter-photo aria-label="Animated preview of the translator recognising signs">
+            <div class="demo-frame">
+              <div class="demo-top">
+                <span class="demo-live"><i aria-hidden="true"></i>Live</span>
+                <span class="demo-meta">Hand tracking &middot; 21 points</span>
+              </div>
+              <canvas id="demoCanvas" class="demo-canvas" width="560" height="460" aria-hidden="true"></canvas>
+              <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+              <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+              <div class="demo-hold" aria-hidden="true"><i id="demoHold"></i></div>
+            </div>
+            <figcaption class="demo-caption">
+              <span class="demo-label">Spoken</span>
+              <span class="demo-phrase" id="demoPhrase">Hello</span>
+              <span class="wave on" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </figcaption>
+          </figure>
         </div>
-        <figure class="hero-figure" data-enter-photo>
-          <div class="photo">
-            <img src="assets/hero-hands.jpg" width="1400" height="2100" alt="Two hands raised together in warm natural light" fetchpriority="high" decoding="async">
-          </div>
-          <figcaption class="photo-tag"><span class="tag-line"></span>Spoken the moment you sign</figcaption>
-        </figure>
       </section>
 
+      <!-- MARQUEE -->
+      <div class="marquee" aria-label="Hello in many languages">
+        <div class="marquee-track">
+          <span lang="en">Hello</span><span lang="hi">नमस्ते</span><span lang="kn">ನಮಸ್ಕಾರ</span><span lang="ta">வணக்கம்</span><span lang="te">నమస్కారం</span><span lang="bn">নমস্কার</span><span lang="es">Hola</span><span lang="fr">Bonjour</span><span lang="ar">مرحبا</span><span lang="ja">こんにちは</span><span lang="de">Hallo</span><span lang="zh">你好</span>
+          <span lang="en" aria-hidden="true">Hello</span><span lang="hi" aria-hidden="true">नमस्ते</span><span lang="kn" aria-hidden="true">ನಮಸ್ಕಾರ</span><span lang="ta" aria-hidden="true">வணக்கம்</span><span lang="te" aria-hidden="true">నమస్కారం</span><span lang="bn" aria-hidden="true">নমস্কার</span><span lang="es" aria-hidden="true">Hola</span><span lang="fr" aria-hidden="true">Bonjour</span><span lang="ar" aria-hidden="true">مرحبا</span><span lang="ja" aria-hidden="true">こんにちは</span><span lang="de" aria-hidden="true">Hallo</span><span lang="zh" aria-hidden="true">你好</span>
+        </div>
+      </div>
+
+      <!-- HOW IT WORKS -->
       <section class="section how" id="how" aria-labelledby="howTitle">
         <div class="wrap">
           <div class="section-head" data-reveal>
             <p class="eyebrow">How it works</p>
-            <h2 id="howTitle">A conversation in three quiet steps.</h2>
+            <h2 id="howTitle">A conversation in <em>three</em> simple steps.</h2>
           </div>
           <ol class="steps">
             <li class="step" data-reveal>
-              <div class="photo step-photo"><img src="assets/step-sign.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="Two friends signing with raised hands against a bright sky" style="object-position:50% 80%"></div>
-              <span class="step-num">01</span>
+              <div class="photo step-photo"><img src="assets/step-sign.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="Two friends signing with raised hands against a bright sky" style="object-position:50% 80%"><span class="step-num">01</span></div>
               <h3>Show a Sign</h3>
               <p>Hold a sign steady in front of your camera. Both hands are tracked, right on your device.</p>
             </li>
-            <li class="step" data-reveal style="--d:.08s">
-              <div class="photo step-photo"><img src="assets/step-heard.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="A person holding a smartphone in soft daylight" style="object-position:62% 50%"></div>
-              <span class="step-num">02</span>
+            <li class="step" data-reveal style="--d:.1s">
+              <div class="photo step-photo"><img src="assets/step-heard.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="A person holding a smartphone in soft daylight" style="object-position:62% 50%"><span class="step-num">02</span></div>
               <h3>Heard Instantly</h3>
-              <p>Your sign is spoken aloud in a natural voice and the language you choose.</p>
+              <p>Your sign is spoken aloud in the most natural voice your device has, in the language you choose.</p>
             </li>
-            <li class="step" data-reveal style="--d:.16s">
-              <div class="photo step-photo"><img src="assets/step-reply.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Two people talking across a table over coffee" style="object-position:50% 40%"></div>
-              <span class="step-num">03</span>
+            <li class="step" data-reveal style="--d:.2s">
+              <div class="photo step-photo"><img src="assets/step-reply.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Two people talking across a table over coffee" style="object-position:50% 40%"><span class="step-num">03</span></div>
               <h3>Read Their Reply</h3>
               <p>Their spoken answer appears as large live captions you can read at a glance.</p>
             </li>
@@ -110,18 +139,68 @@
         </div>
       </section>
 
+      <!-- FACTS -->
+      <section class="facts" aria-labelledby="factsTitle">
+        <div class="wrap">
+          <h2 id="factsTitle" class="facts-title" data-reveal>Sign language is a language. <em>Not a workaround.</em></h2>
+          <dl class="facts-grid">
+            <div class="fact" data-reveal><dt><span class="count-up" data-to="70" data-suffix="M+">70M+</span></dt><dd>Deaf people worldwide, according to the World Federation of the Deaf</dd></div>
+            <div class="fact" data-reveal style="--d:.08s"><dt><span class="count-up" data-to="300" data-suffix="+">300+</span></dt><dd>Distinct sign languages in use around the world</dd></div>
+            <div class="fact" data-reveal style="--d:.16s"><dt><span class="count-up" data-to="15" data-suffix="">15</span></dt><dd>Signs this app understands the moment you open it</dd></div>
+            <div class="fact" data-reveal style="--d:.24s"><dt><span class="count-up" data-to="20" data-suffix="">20</span></dt><dd>Languages for spoken replies and live captions</dd></div>
+          </dl>
+          <p class="facts-note" data-reveal>September 23 is the International Day of Sign Languages, recognised by the United Nations.</p>
+        </div>
+      </section>
+
+      <!-- SIGN GUIDE -->
       <section class="section guide" id="guide" aria-labelledby="guideTitle">
         <div class="wrap">
           <div class="section-head split" data-reveal>
             <div>
               <p class="eyebrow">Sign guide</p>
-              <h2 id="guideTitle">Ten signs, ready when you are.</h2>
+              <h2 id="guideTitle">Fifteen signs, <em>ready</em> when you are.</h2>
             </div>
-            <p class="section-sub">Hold any of these steady for a moment and it is spoken aloud. You can teach your own signs, in any sign language, inside the translator.</p>
+            <p class="section-sub">Tap any card to hear how it sounds. In the translator, hold the sign steady for a moment and it is spoken for you.</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter signs" data-reveal>
+            <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-filter="greet" aria-pressed="false">Greetings</button>
+            <button type="button" class="filter" data-filter="answer" aria-pressed="false">Answers</button>
+            <button type="button" class="filter" data-filter="need" aria-pressed="false">Needs</button>
           </div>
           <ul id="homeGuide" class="guide-grid" aria-label="Built-in signs"></ul>
-          <div class="guide-cta" data-reveal>
-            <button type="button" class="btn btn-ink btn-lg js-launch">Launch Translator <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+
+      <!-- TEACH -->
+      <section class="section teach" id="teach" aria-labelledby="teachTitle">
+        <div class="wrap teach-grid">
+          <div class="photo teach-photo" data-reveal>
+            <img src="assets/hero-hands.jpg" width="1400" height="2100" loading="lazy" decoding="async" alt="Two hands raised together in warm natural light">
+          </div>
+          <div class="teach-copy" data-reveal style="--d:.1s">
+            <p class="eyebrow">Teach any sign</p>
+            <h2 id="teachTitle">Your language. <em>Your signs.</em></h2>
+            <p class="lead-dark">Indian, American, British, or a sign only your family uses. Show it to the camera for a second, type what it should say in any language, and it's yours.</p>
+            <ul class="ticks">
+              <li>Works with one hand or two</li>
+              <li>Say it in Hindi, Kannada, Tamil, English or any language</li>
+              <li>Saved privately in your browser</li>
+              <li>Export and share sign packs with family or a classroom</li>
+            </ul>
+            <button type="button" class="btn btn-ink btn-lg js-launch" data-tool="1">Teach your first sign <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA -->
+      <section class="final" aria-labelledby="finalTitle">
+        <div class="wrap final-inner">
+          <h2 id="finalTitle" data-reveal>Start a conversation <em>today.</em></h2>
+          <p data-reveal style="--d:.08s">Free, private, and ready in your browser. Works on phones and laptops.</p>
+          <div data-reveal style="--d:.16s">
+            <button type="button" class="btn btn-clay btn-lg js-launch">Launch Translator <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </div>
         </div>
       </section>
@@ -299,6 +378,8 @@
           <label class="field" for="voiceSelect">Voice
             <select id="voiceSelect"><option value="">Loading voices</option></select>
           </label>
+          <button type="button" id="btnPreviewVoice" class="btn btn-ghost btn-sm preview-btn"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg>Preview voice</button>
+          <p class="soft-note neutral voice-tip">Voices marked "Natural" sound the most human. On Windows, Microsoft Edge has the best natural voices, including Indian English and Hindi.</p>
           <label class="field" for="rateRange">Speed <span id="rateValue" class="field-val">1.00x</span>
             <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1">
           </label>
@@ -335,5 +416,6 @@
   <script src="gestures.js" defer></script>
   <script src="trainer.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="home.js" defer></script>
 </body>
 </html>

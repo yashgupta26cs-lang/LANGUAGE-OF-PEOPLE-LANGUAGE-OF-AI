@@ -1,6 +1,6 @@
 /*
  * ALL-LANGUAGE-AI — gestures.js
- * Wrist-relative normalized 3D landmark math, the built-in 10-sign classifier,
+ * Wrist-relative normalized 3D landmark math, the built-in 15-sign classifier,
  * the hold-to-confirm stabilizer and the hand skeleton renderer.
  * Classic script: exposes window.ALAGestures.
  */
@@ -38,7 +38,12 @@
     { id: 'ok',          name: 'OK SIGN',          hands: 1, text: 'I am okay',           how: 'Thumb + index tips pinched, 3 fingers up' },
     { id: 'call_me',     name: 'CALL ME',          hands: 1, text: 'Please call someone', how: 'Thumb + pinky out, middle 3 curled' },
     { id: 'ily',         name: 'I-LOVE-YOU',       hands: 1, text: 'Thank you',           how: 'Thumb + index + pinky out' },
-    { id: 'both_open',   name: 'BOTH HANDS OPEN',  hands: 2, text: 'Stop, please listen', how: 'Two open palms in view' }
+    { id: 'both_open',   name: 'BOTH HANDS OPEN',  hands: 2, text: 'Stop, please listen', how: 'Two open palms in view' },
+    { id: 'namaste',     name: 'NAMASTE',          hands: 2, text: 'Namaste',             how: 'Both palms pressed together, fingers up' },
+    { id: 'l_shape',     name: 'L SHAPE',          hands: 1, text: 'Excuse me',           how: 'Thumb out sideways + index up, others curled' },
+    { id: 'three',       name: 'THREE FINGERS',    hands: 1, text: 'I am hungry',         how: 'Index + middle + ring up, pinky curled' },
+    { id: 'pinky_up',    name: 'LITTLE FINGER UP', hands: 1, text: 'I need the washroom', how: 'Only the little finger up, thumb tucked' },
+    { id: 'both_fists',  name: 'BOTH FISTS',       hands: 2, text: 'I am not feeling well', how: 'Two closed fists in view' }
   ];
   var BY_ID = {};
   BUILTIN.forEach(function (s) { BY_ID[s.id] = s; });
@@ -97,6 +102,13 @@
     };
   }
 
+  // Angle in degrees between the thumb (2 -> 4) and the index finger (5 -> 8).
+  function thumbIndexAngle(n) {
+    var ax = n[4].x - n[2].x, ay = n[4].y - n[2].y, bx = n[8].x - n[5].x, by = n[8].y - n[5].y;
+    var c = (ax * bx + ay * by) / ((Math.hypot(ax, ay) * Math.hypot(bx, by)) || 1e-6);
+    return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+  }
+
   function isOpenPalm(d) {
     return d.index === 'ext' && d.middle === 'ext' && d.ring === 'ext' && d.pinky === 'ext' && !d.pinch;
   }
@@ -110,6 +122,10 @@
     if (isOpenPalm(d)) return 'open_palm';
     if (d.thumbExt && E(d.index) && E(d.pinky) && notE(d.middle) && notE(d.ring)) return 'ily';
     if (d.thumbExt && E(d.pinky) && notE(d.index) && notE(d.middle) && notE(d.ring)) return 'call_me';
+    if (!d.thumbExt && E(d.pinky) && notE(d.index) && notE(d.middle) && notE(d.ring)) return 'pinky_up';
+    if (E(d.index) && E(d.middle) && E(d.ring) && notE(d.pinky) && !d.pinch) return 'three';
+    if (d.thumbExt && d.thumbDir === 'side' && E(d.index) && d.indexUp && thumbIndexAngle(n) > 65 &&
+        dist(n[4], n[5]) > 0.8 && notE(d.middle) && notE(d.ring) && notE(d.pinky)) return 'l_shape';
     if (E(d.index) && E(d.middle) && notE(d.ring) && notE(d.pinky)) return 'peace';
     if (E(d.index) && d.indexUp && notE(d.middle) && notE(d.ring) && notE(d.pinky)) return 'index_up';
 
@@ -124,8 +140,18 @@
   function classify(hands, aspect) {
     if (!hands || !hands.length) return null;
     var norms = hands.map(function (h) { return normalize(h, aspect); });
-    if (norms.length >= 2 && isOpenPalm(describe(norms[0])) && isOpenPalm(describe(norms[1]))) {
-      return BY_ID.both_open;
+    if (norms.length >= 2) {
+      var d0 = describe(norms[0]), d1 = describe(norms[1]);
+      if (isOpenPalm(d0) && isOpenPalm(d1)) {
+        // Palms pressed together: wrists and index tips nearly touch in the frame.
+        var a = aspect || 1, h0 = hands[0], h1 = hands[1];
+        var wristGap = Math.hypot((h0[0].x - h1[0].x) * a, h0[0].y - h1[0].y);
+        var tipGap = Math.hypot((h0[8].x - h1[8].x) * a, h0[8].y - h1[8].y);
+        var palm = Math.hypot((h0[0].x - h0[9].x) * a, h0[0].y - h0[9].y) || 1e-6;
+        if (wristGap < palm * 0.9 && tipGap < palm * 0.6) return BY_ID.namaste;
+        return BY_ID.both_open;
+      }
+      if (classifyOne(norms[0]) === 'fist' && classifyOne(norms[1]) === 'fist') return BY_ID.both_fists;
     }
     for (var i = 0; i < norms.length; i++) {
       var id = classifyOne(norms[i]);

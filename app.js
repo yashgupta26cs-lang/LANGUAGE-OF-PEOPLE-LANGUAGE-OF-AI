@@ -125,27 +125,80 @@
   }
 
   var currentUtterance = null;
-  function speak(text) {
+
+  // Long text is split into sentence-sized chunks: some engines (Chrome's
+  // online voices) stop speaking after about 15 seconds of a single utterance.
+  function splitSpeech(text) {
+    var parts = text.match(/[^.!?।]+[.!?।]*\s*/g) || [text], out = [], buf = '';
+    parts.forEach(function (p) {
+      if ((buf + p).length > 180 && buf) { out.push(buf.trim()); buf = ''; }
+      buf += p;
+    });
+    if (buf.trim()) out.push(buf.trim());
+    return out.length ? out : [text];
+  }
+
+  /** Speaks text aloud. hooks.start / hooks.end are optional callbacks. */
+  function speak(text, hooks) {
     text = String(text || '').trim();
     if (!text) return;
+    hooks = hooks || {};
     state.lastSpoken = text;
     setText(el.spokenText, text, false);
-    if (!hasTTS) { notice('This browser cannot speak aloud (no speech synthesis). Text is shown on screen.', true); return; }
+    if (!hasTTS) {
+      notice('This browser cannot speak aloud (no speech synthesis). Text is shown on screen.', true);
+      if (hooks.end) hooks.end();
+      return;
+    }
     var synth = window.speechSynthesis;
     synth.cancel();
-    var u = new SpeechSynthesisUtterance(text);
+    var token = {};
+    currentUtterance = token;
     var v = selectedVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = el.langSelect.value; }
-    u.rate = parseFloat(el.rateRange.value) || 1;
-    u.pitch = 1;
-    u.volume = 1;
-    // Live waveform on the Spoken Output panel while this utterance plays.
-    currentUtterance = u;
-    u.onstart = function () { if (currentUtterance === u) el.spokenCard.classList.add('speaking'); };
-    u.onend = u.onerror = function () { if (currentUtterance === u) el.spokenCard.classList.remove('speaking'); };
+    var rate = parseFloat(el.rateRange.value) || 1;
+    var chunks = splitSpeech(text);
+    var ended = false;
+    var finish = function () {
+      if (ended) return;
+      ended = true;
+      if (currentUtterance === token) el.spokenCard.classList.remove('speaking');
+      if (hooks.end) hooks.end();
+    };
+    var utts = chunks.map(function (chunk, i) {
+      var u = new SpeechSynthesisUtterance(chunk);
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = el.langSelect.value; }
+      u.rate = rate;
+      u.pitch = 1;
+      u.volume = 1;
+      if (i === 0) u.onstart = function () {
+        if (currentUtterance === token) el.spokenCard.classList.add('speaking');
+        if (hooks.start) hooks.start();
+      };
+      if (i === chunks.length - 1) u.onend = finish;
+      u.onerror = function (e) { if (i === chunks.length - 1 || (e && e.error !== 'interrupted')) finish(); };
+      return u;
+    });
+    // Safety net: some engines never fire events (no voices installed).
+    setTimeout(function () { if (!synth.speaking && !synth.pending) finish(); }, 2500 + text.length * 120);
     // Some engines drop an utterance queued in the same tick as cancel().
-    setTimeout(function () { synth.speak(u); }, 30);
+    setTimeout(function () { utts.forEach(function (u) { synth.speak(u); }); }, 30);
   }
+
+  // Ranks installed voices so the most natural-sounding one is chosen first.
+  // Edge "Online (Natural)", Google, Apple Premium/Enhanced and Siri voices
+  // sound far more human than the old built-in desktop voices.
+  function voiceScore(v) {
+    var n = (v.name || '').toLowerCase(), s = 0;
+    if (/natural|neural/.test(n)) s += 60;
+    if (/google/.test(n)) s += 40;
+    if (/premium|enhanced|siri/.test(n)) s += 35;
+    if (/\b(aria|jenny|guy|neerja|prabhat|swara|madhur|sapna|gagan|samantha|rishi|veena|lekha|daniel|karen|moira)\b/.test(n)) s += 8;
+    if (/espeak|compact|novelty|robot|zarvox|whisper|bells|boing|bubbles|cellos|trinoids|albert|jester|organ|superstar|wobble|bad news|good news|hysterical|deranged|pipe/.test(n)) s -= 80;
+    if (!v.localService) s += 4;
+    if (v['default']) s += 1;
+    return s;
+  }
+  function isNatural(v) { return voiceScore(v) >= 35; }
 
   function populateVoices() {
     if (!hasTTS) {
@@ -166,7 +219,7 @@
     state.voices.forEach(function (v) {
       var o = document.createElement('option');
       o.value = v.voiceURI;
-      o.textContent = v.name + ' — ' + v.lang + (v.localService ? '' : ' (online)');
+      o.textContent = (isNatural(v) ? 'Natural · ' : '') + v.name + ' — ' + v.lang;
       el.voiceSelect.appendChild(o);
     });
     var saved = loadSettings().voiceURI;
@@ -191,7 +244,7 @@
     var same = state.voices.filter(function (v) { return norm(v).split('-')[0] === base; });
     var pool = exact.length ? exact : same;
     if (!pool.length) return null;
-    var best = pool.filter(function (v) { return v.localService; })[0] || pool[0];
+    var best = pool.slice().sort(function (a, b) { return voiceScore(b) - voiceScore(a); })[0];
     el.voiceSelect.value = best.voiceURI;
     return best;
   }
@@ -926,7 +979,13 @@
     startCamera(); // one tap: open the translator and the camera together
   }
   el.btnStart.addEventListener('click', launchTranslator);
-  document.querySelectorAll('.js-launch').forEach(function (b) { b.addEventListener('click', launchTranslator); });
+  document.querySelectorAll('.js-launch').forEach(function (b) {
+    b.addEventListener('click', function () {
+      launchTranslator();
+      var tool = b.getAttribute('data-tool');
+      if (tool !== null) setTimeout(function () { openDrawer(parseInt(tool, 10)); }, 360);
+    });
+  });
   el.btnHome.addEventListener('click', function () {
     if (history.state && history.state.screen === 'app') history.back();
     else showHome();
@@ -943,8 +1002,15 @@
   var SIGN_HINTS = {
     open_palm: 'Open palm', thumbs_up: 'Thumb up', thumbs_down: 'Thumb down', peace: 'Two fingers',
     index_up: 'Index raised', fist: 'Closed fist', ok: 'Pinched circle', call_me: 'Thumb & pinky',
-    ily: 'ILY handshape', both_open: 'Both palms'
+    ily: 'ILY handshape', both_open: 'Both palms', namaste: 'Palms together', l_shape: 'L shape',
+    three: 'Three fingers', pinky_up: 'Little finger', both_fists: 'Two fists'
   };
+  var SIGN_CATS = {
+    open_palm: 'greet', namaste: 'greet', ily: 'greet', l_shape: 'greet',
+    thumbs_up: 'answer', thumbs_down: 'answer', ok: 'answer', index_up: 'answer', both_open: 'answer',
+    peace: 'need', fist: 'need', call_me: 'need', three: 'need', pinky_up: 'need', both_fists: 'need'
+  };
+  var NEW_SIGNS = { namaste: 1, l_shape: 1, three: 1, pinky_up: 1, both_fists: 1 };
 
   // ---------- Thin-line hand illustrations (generated, 64x64, 1.5 stroke) ----------
   // Finger order: index, middle, ring, pinky. 'e' = extended, 'c' = curled.
@@ -958,7 +1024,12 @@
     ok:          { f: 'peee', thumb: 'pinch', spread: true },
     call_me:     { f: 'ccce', thumb: 'out', spread: true },
     ily:         { f: 'ecce', thumb: 'out', spread: true },
-    both_open:   { two: true }
+    both_open:   { two: true },
+    namaste:     { namaste: true },
+    l_shape:     { f: 'eccc', thumb: 'out' },
+    three:       { f: 'eeec', thumb: 'tuck', spread: true },
+    pinky_up:    { f: 'ccce', thumb: 'tuck' },
+    both_fists:  { twoFists: true }
   };
   function handShape(pose) {
     var xs = [23.2, 29.4, 35.6, 41.4], lens = [19, 22, 20, 15.5], spread = [-10, -3, 4, 12], w = 5.8, out = '';
@@ -987,10 +1058,14 @@
   }
   function handSVG(id) {
     var pose = HAND_POSES[id] || HAND_POSES.open_palm, body;
-    if (pose.two) {
-      var open = handShape(HAND_POSES.open_palm);
-      body = '<g transform="translate(-3 14) scale(.6)">' + open + '</g>' +
-        '<g transform="translate(67 14) scale(-.6 .6)">' + open + '</g>';
+    if (pose.two || pose.twoFists) {
+      var one = handShape(pose.two ? HAND_POSES.open_palm : HAND_POSES.fist);
+      body = '<g transform="translate(-3 14) scale(.6)">' + one + '</g>' +
+        '<g transform="translate(67 14) scale(-.6 .6)">' + one + '</g>';
+    } else if (pose.namaste) {
+      var flat = handShape({ f: 'eeee', thumb: 'none' });
+      body = '<g transform="translate(76 2) scale(-1 1) rotate(13 32 60)">' + flat + '</g>' +
+        '<g transform="translate(-12 2) rotate(13 32 60)">' + flat + '</g>';
     } else {
       body = handShape(pose);
       if (pose.flip) body = '<g transform="rotate(180 32 35.5)">' + body + '</g>';
@@ -1017,31 +1092,63 @@
       li.appendChild(body);
       el.builtinList.appendChild(li);
 
-      // Home guide card.
+      // Home guide card: tap to hear it.
       if (!el.homeGuide) return;
       var card = document.createElement('li');
       card.className = 'sign-card';
+      card.setAttribute('data-cat', SIGN_CATS[s.id] || 'need');
       card.setAttribute('data-reveal', '');
       card.style.setProperty('--d', ((i % 5) * 0.05) + 's');
-      card.title = s.how;
-      card.innerHTML = handSVG(s.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sign-btn';
+      btn.title = s.how;
+      btn.setAttribute('aria-label', 'Hear "' + s.text + '". Sign: ' + s.how);
+      btn.innerHTML = handSVG(s.id) + '<span class="sign-play" aria-hidden="true"><svg class="ico"><use href="#i-speaker"/></svg></span>' +
+        (NEW_SIGNS[s.id] ? '<span class="sign-new" aria-hidden="true">New</span>' : '');
       var phrase = document.createElement('span');
       phrase.className = 'sign-phrase';
       phrase.textContent = s.text;
       var hint = document.createElement('span');
       hint.className = 'sign-hint';
       hint.textContent = SIGN_HINTS[s.id] || s.name;
-      card.appendChild(phrase);
-      card.appendChild(hint);
+      btn.appendChild(phrase);
+      btn.appendChild(hint);
+      btn.addEventListener('click', function () { previewSign(btn, s.text); });
+      card.appendChild(btn);
       el.homeGuide.appendChild(card);
+    });
+  }
+
+  var playingCard = null;
+  function previewSign(btn, text) {
+    primeSpeech();
+    if (playingCard) playingCard.classList.remove('playing');
+    playingCard = btn;
+    btn.classList.add('playing');
+    var clear = function () { btn.classList.remove('playing'); if (playingCard === btn) playingCard = null; };
+    var guard = setTimeout(clear, 6000);
+    speak(text, { end: function () { clearTimeout(guard); clear(); } });
+  }
+
+  function initFilters() {
+    var buttons = document.querySelectorAll('.filter');
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-filter');
+        buttons.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        el.homeGuide.querySelectorAll('.sign-card').forEach(function (c) {
+          var show = f === 'all' || c.getAttribute('data-cat') === f;
+          c.classList.toggle('is-hidden', !show);
+          if (show) c.classList.add('in');
+        });
+      });
     });
   }
 
   // ---------- Home: sticky header, smooth anchors, scroll reveals ----------
   function initHome() {
-    var onScroll = function () { el.siteHeader.classList.toggle('scrolled', window.scrollY > 8); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    initFilters();
 
     document.querySelectorAll('[data-scroll]').forEach(function (a) {
       a.addEventListener('click', function (e) {
@@ -1090,6 +1197,15 @@
   el.modeSentence.addEventListener('click', function () { setMode(false); });
 
   el.voiceSelect.addEventListener('change', function () { state.userPickedVoice = true; saveSettings(); });
+  var btnPreviewVoice = $('btnPreviewVoice');
+  if (btnPreviewVoice) btnPreviewVoice.addEventListener('click', function () {
+    primeSpeech();
+    var v = selectedVoice();
+    var lang = ((v && v.lang) || el.langSelect.value || 'en').toLowerCase();
+    var SAMPLE = { hi: 'नमस्ते, मैं आपकी आवाज़ हूँ।', kn: 'ನಮಸ್ಕಾರ, ನಾನು ನಿಮ್ಮ ಧ್ವನಿ.', ta: 'வணக்கம், நான் உங்கள் குரல்.', te: 'నమస్కారం, నేను మీ స్వరం.',
+      mr: 'नमस्कार, मी तुमचा आवाज आहे.', bn: 'নমস্কার, আমি আপনার কণ্ঠ।', es: 'Hola, esta es tu voz.', fr: 'Bonjour, voici votre voix.', de: 'Hallo, das ist deine Stimme.' };
+    speak(SAMPLE[lang.split('-')[0]] || 'Hello. This is how your signs will sound.');
+  });
   el.rateRange.addEventListener('input', function () {
     el.rateValue.textContent = parseFloat(el.rateRange.value).toFixed(2) + 'x';
   });
