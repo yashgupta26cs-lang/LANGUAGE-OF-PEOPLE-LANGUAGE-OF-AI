@@ -311,17 +311,19 @@
   // Light / dark theme switch (remembered on this device)
   // ---------------------------------------------------------------
   (function theme() {
-    var btn = document.getElementById('themeToggle');
-    if (!btn) return;
+    var btns = document.querySelectorAll('.theme-btn');
+    if (!btns.length) return;
     var root = document.documentElement;
     function sync() {
       var dark = root.getAttribute('data-theme') === 'dark';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      });
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', dark ? '#120F2B' : '#EFEAFB');
     }
-    btn.addEventListener('click', function () {
+    btns.forEach(function (btn) { btn.addEventListener('click', function () {
       var dark = root.getAttribute('data-theme') !== 'dark';
       if (!reduceMotion) {
         root.classList.add('theme-anim');
@@ -330,7 +332,7 @@
       root.setAttribute('data-theme', dark ? 'dark' : 'light');
       try { localStorage.setItem('ala_theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
       sync();
-    });
+    }); });
     sync();
   })();
 

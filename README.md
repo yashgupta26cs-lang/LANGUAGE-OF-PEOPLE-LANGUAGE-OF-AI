@@ -24,60 +24,104 @@ The included `render.yaml` publishes the repo root as a static site with no buil
 
 ## How it works
 
-1. **Home**: a short explanation, an animated 3D hand that acts out signs, and one button: **Let's Start**. The sign guide opens from the top-right button.
-2. **Live translator**: one tap opens the camera. Show a sign, hold it still for a moment (a soft progress bar fills), and it is spoken aloud. Their spoken reply appears as large live text.
+The app has three screens: **Home**, **Live Translator** and the **Sign Book**.
 
-Everything else sits in a quiet **Tools** drawer (a bottom sheet on phones, a side panel on desktop):
+### Live Translator
 
-- **Quick speak**: big tap-to-speak phrases, plus **SOS · Speak my location**.
-- **Teach a sign**: type a phrase in any language or script (English, हिन्दी, ಕನ್ನಡ, தமிழ், Español…), tap **Capture sign**, and hold any 1-hand or 2-hand sign (ISL, ASL, regional or home signs). Saved on the device, with Export / Import to share sign packs.
-- **Sign guide**: the 10 built-in signs.
-- **Voice**: voice and speed, caption language, "speak right away" or "build a sentence".
+Turn on the camera and sign. Two modes:
 
-The top bar has **Home**, one-tap **Camera** (with a flip button on phones), **Mic** and **Location** toggles, and a red **Stop** that turns everything off.
+- **Conversation**: 30 signs, including moving signs (wave, circle, push, tap, side-to-side). Signs in a quick row are joined into one natural sentence, for example *help* + *doctor* becomes "Excuse me, I need a doctor. Could you please help me?"
+- **Fingerspelling A–Z & 0–9**: spell words letter by letter (J and Z are drawn in the air). An open hand adds a space, a thumb-down deletes, a wave speaks the word. On-screen Space, Backspace, Clear and Speak buttons do the same.
 
-### Built-in signs
+When the other person talks, **Mic** shows their words as large captions and offers 3–4 one-tap replies ("Yes, please", "No, thank you", "Just a moment, please"), each with the matching sign. Everything said appears in a **Conversation** log with times and replay.
+
+**Phrasing**: *Natural polite phrasing* (default) turns a sign like WATER into "Excuse me, could I please have some water?"; *Exact word readout* says just the word.
+
+The **Tools** drawer has Quick Speak + SOS, Teach Any Sign (custom KNN signs, checked before the built-in ones, with export/import) and Voice Settings.
+
+### Sign Book
+
+136 signs in 8 chapters: ASL alphabet (26), ISL two-hand alphabet (26), numbers (14), greetings (14), daily needs (16), health & safety (14), people & places (12), feelings & questions (14).
+
+- Smart search: "how to say doctor", "ISL letter K", "emergency", "water in Hindi".
+- Chapter tabs and filters (Live detectable, ASL, ISL, Motion, Practised).
+- Each sign has a line drawing, the handshape, 2–3 steps, a tip, and a **Listen** button in English, Hindi, Kannada, Tamil, Telugu and Spanish.
+- **Practise live with camera**: the camera checks your sign, says "Great! Sign recognized!" and marks it practised (progress is saved in this browser).
+- **Train this sign into my AI**: captures 10 frames of your own version, so the translator recognises it the way you sign it.
+
+### Voice
+
+Three levels, chosen under Voice Settings:
+
+1. **Natural (instant, default)**: ranks the voices on your device and picks the most human one for the language (Edge Natural / Neural voices, Google, Apple Siri / Premium). Robotic voices are skipped.
+2. **Studio Human HD**: Kokoro-82M runs on your device in a Web Worker (about 90 MB, downloaded once and cached). Four voices: Warm & Gentle, Calm Conversational, Calm & Clear, Soft Studio. English only; other languages use level 1. If it cannot load, the app quietly uses level 1.
+3. **My API key (optional)**: OpenAI or ElevenLabs. The key is kept only in this browser's localStorage and is sent only to that provider.
+
+Tone presets (Warm & Calm, Clear & Slow, Everyday) set a calm rate, pitch and volume. Text is never sent in capitals, so the voice never sounds like shouting, and phrases are queued so they never overlap.
+
+### Built-in conversation signs
 
 | Sign | Speaks |
 |---|---|
 | Open palm | Hello |
-| Thumbs up | Yes |
-| Thumbs down | No |
+| Thumbs up / down | Yes / No |
 | Peace / V | I need water |
 | Index finger up | Please wait |
 | Closed fist | Please help me |
 | OK sign | I am okay |
 | Call-me | Please call someone |
-| I-love-you | Thank you |
+| I-love-you | I love you |
 | Both hands open | Stop, please listen |
-| Namaste (palms pressed together) | Namaste |
-| L shape (thumb out, index up) | Excuse me |
-| Three fingers up | I am hungry |
+| Namaste | Namaste |
+| L shape | Excuse me |
+| Three fingers | I am hungry |
 | Little finger up | I need the washroom |
 | Both fists | I am not feeling well |
+| Flat O (fingertips to thumb) | I would like some food |
+| C shape | Please listen to me |
+| Flat hand, palm out | Please stop |
+| Two index fingers pointing together | I am in pain |
+| Thumbs-up fist on open palm | Please help me |
+| Wave | Hello, nice to meet you |
+| Flat hand forward from chin | Thank you very much |
+| Open hand circling on chest | Please |
+| Fist circling on chest | I am sorry |
+| Flat-O fingertips tapping | More, please |
+| Both hands sweeping apart | All done, thank you |
+| Index finger side to side | No, thank you |
+| Bent fingers beckoning | Please come here |
+| Shaking fist | This is an emergency |
+| Nodding fist | Yes |
 
-**Speak in your language:** pick English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi or Bengali from the globe menu on the Spoken Output panel. Built-in signs, Quick Speak and SOS are then spoken in that language with a matching voice (translations live in `i18n.js`; native-speaker corrections welcome). Custom signs are spoken exactly as you typed them. If the device has no voice for that language (for example Kannada in Chrome on Windows), the app uses an online voice for it, so that phrase is sent over the internet to be spoken. With an installed voice, everything stays on the device.
+Note: I-love-you now says "I love you"; "Thank you" is the forward-from-chin movement, as in ASL.
 
-**Voice:** the app ranks the voices installed on your device and picks the most natural one for your language (Edge "Natural" voices, Google voices, Apple Premium/Enhanced/Siri voices). On Windows, Microsoft Edge has the best natural voices, including Indian English and Hindi. You can change the voice and hear a preview under **Voice Settings**.
+**Speak in your language:** pick English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali or Spanish from the globe menu. If the device has no voice for that language (for example Kannada in Chrome on Windows), an online voice is used for it.
 
-A sign must be held for 850 ms before it is spoken, with a 2 s pause before the same sign repeats. Custom signs are checked before the built-in ones. The only sound the app makes is the spoken voice.
+A still sign must be held for 850 ms; a moving sign is spoken when the movement ends. The same sign waits 2 s before repeating. The only sound the app makes is the spoken voice.
 
 ## Privacy
 
-Everything runs on your device. Video, audio and custom signs never leave it. The only network calls are loading the hand model from jsDelivr / Google Storage, and (only when LOCATION is ON) an optional OpenStreetMap Nominatim address lookup.
+Everything runs on your device. Video, audio, custom signs and practice progress never leave it. Network calls: the hand model (jsDelivr / Google Storage); the optional studio voice model (jsDelivr / Hugging Face, once); an online voice only for languages your device cannot speak; your own TTS provider only if you add a key; and OpenStreetMap Nominatim only when Location is on.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Home page, live translator screen and tools panel |
-| `home.js` | Home page motion: hand demo that follows the cursor, scroll story, rotating headline, counters, light/dark switch, magnetic buttons |
-| `i18n.js` | Indian-language translations of built-in phrases |
-| `styles.css` | Forest night and cream design system, motion, responsive layout |
+| `index.html` | Home, Live Translator, Sign Book and tools panel |
+| `styles.css` | Indigo, sindoor and marigold design system, light/dark, responsive layout |
+| `home.js` | Home page motion, light/dark switch |
+| `app.js` | Screens, camera/mic/location, MediaPipe runner, conversation and fingerspelling modes, practice mode, transcript, smart replies, voice settings, SOS |
+| `gestures.js` | Landmark math (joint-angle finger curl, palm orientation), 20 still signs, A–Z / 0–9 classifier, vote smoothing, hold-to-confirm |
+| `motion-engine.js` | 25-frame motion buffer: wave, circle, push, tap, sweep apart, side-to-side, shake, nod, J and Z |
+| `trainer.js` | Custom KNN signs (checked first), linked to Sign Book entries, import/export |
+| `voice-engine.js` | Voice ranking, tone presets, speech queue, Kokoro and API-key voices, online fallback |
+| `tts-worker.js` | Web Worker that runs Kokoro-82M |
+| `assistant.js` | Natural sentence smoother, translations, reply suggestions, Sign Book search |
+| `sign-book-data.js` | The 136 Sign Book entries |
+| `sign-book.js` | Sign Book screen: chapters, search, cards, detail panel |
+| `hand-svg.js` | Line drawings of hand shapes and movements |
+| `i18n.js` | Translations of built-in phrases |
 | `assets/` | Editorial photography (Unsplash License) |
-| `app.js` | Screens, drawer, camera/mic/location, MediaPipe runner, speech in and out, sentence builder, SOS |
-| `gestures.js` | Wrist-relative normalized landmark math, 10-sign classifier, hold-to-confirm stabilizer |
-| `trainer.js` | "Teach Any Sign" KNN trainer with localStorage and JSON import/export |
 
 ## Run locally
 

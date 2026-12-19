@@ -51,12 +51,14 @@
 
   function list() {
     return signs.map(function (s) {
-      return { id: s.id, phrase: s.phrase, hands: s.hands, count: s.samples.length, created: s.created };
+      return { id: s.id, phrase: s.phrase, hands: s.hands, count: s.samples.length, created: s.created, bookId: s.bookId || '' };
     });
   }
 
-  function add(phrase, hands, samples) {
+  /** meta.bookId links the sign to a Sign Book entry (so Practice Mode and translations know it). */
+  function add(phrase, hands, samples, meta) {
     var sign = { id: uid(), phrase: String(phrase).trim(), hands: hands, samples: samples, created: Date.now() };
+    if (meta && typeof meta.bookId === 'string' && meta.bookId) sign.bookId = meta.bookId.slice(0, 40);
     if (!isValidSign(sign)) throw new Error('Invalid sign data');
     signs.push(sign);
     var stored = save();
@@ -66,6 +68,11 @@
   function remove(id) {
     signs = signs.filter(function (s) { return s.id !== id; });
     save();
+  }
+
+  /** Custom signs trained for a Sign Book entry. */
+  function forBook(bookId) {
+    return signs.filter(function (s) { return s.bookId === bookId; }).map(function (s) { return s.id; });
   }
 
   function get(id) {
@@ -113,7 +120,7 @@
     var best = get(bestId);
     var bestD = Infinity;
     for (var j = 0; j < k; j++) if (scored[j].sign.id === bestId) { bestD = scored[j].d; break; }
-    return { id: best.id, text: best.phrase, distance: bestD };
+    return { id: best.id, text: best.phrase, distance: bestD, bookId: best.bookId || '' };
   }
 
   function exportJSON() {
@@ -140,6 +147,7 @@
         samples: s.samples,
         created: typeof s.created === 'number' ? s.created : Date.now()
       };
+      if (typeof s.bookId === 'string' && /^[a-z0-9_]{1,40}$/.test(s.bookId)) clean.bookId = s.bookId;
       if (isValidSign(clean)) { signs.push(clean); added++; }
     });
     if (!added) throw new Error('No valid signs in this file');
@@ -154,6 +162,7 @@
     add: add,
     remove: remove,
     get: get,
+    forBook: forBook,
     match: match,
     exportJSON: exportJSON,
     importJSON: importJSON

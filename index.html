@@ -38,6 +38,11 @@
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
       <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5c-1.8-1.3-4.3-2-7.5-2v13c3.2 0 5.7.7 7.5 2 1.8-1.3 4.3-2 7.5-2v-13c-3.2 0-5.7.7-7.5 2zM12 6.5v13"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
       <symbol id="i-captions" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17zM7 11h4M13 11h4M7 14.5h7M16 14.5h1"/></symbol>
     </defs>
   </svg>
@@ -58,6 +63,7 @@
             <a href="#how" class="nav-link" data-scroll="how">How It Works</a>
             <a href="#guide" class="nav-link" data-scroll="guide">Sign Guide</a>
             <a href="#teach" class="nav-link" data-scroll="teach">Teach a Sign</a>
+            <a href="#book" class="nav-link js-book">Sign Book</a>
             <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch to light theme" aria-pressed="true">
               <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon"/></svg>
               <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun"/></svg>
@@ -184,7 +190,7 @@
           <dl class="facts-grid">
             <div class="fact" data-reveal><dt><span class="count-up" data-to="70" data-suffix="M+">70M+</span></dt><dd>Deaf people worldwide, according to the World Federation of the Deaf</dd></div>
             <div class="fact" data-reveal style="--d:.08s"><dt><span class="count-up" data-to="300" data-suffix="+">300+</span></dt><dd>Distinct sign languages in use around the world</dd></div>
-            <div class="fact" data-reveal style="--d:.16s"><dt><span class="count-up" data-to="15" data-suffix="">15</span></dt><dd>Signs this app understands the moment you open it</dd></div>
+            <div class="fact" data-reveal style="--d:.16s"><dt><span class="count-up" data-to="30" data-suffix="">30</span></dt><dd>Signs this app understands the moment you open it, plus fingerspelling A to Z</dd></div>
             <div class="fact" data-reveal style="--d:.24s"><dt><span class="count-up" data-to="20" data-suffix="">20</span></dt><dd>Languages for spoken replies and live captions</dd></div>
           </dl>
           <p class="facts-note" data-reveal>September 23 is the International Day of Sign Languages, recognised by the United Nations.</p>
@@ -228,17 +234,22 @@
           <div class="section-head split" data-reveal>
             <div>
               <p class="eyebrow">Sign guide</p>
-              <h2 id="guideTitle">Fifteen signs, <em>ready</em> when you are.</h2>
+              <h2 id="guideTitle">Thirty signs, <em>ready</em> when you are.</h2>
             </div>
-            <p class="section-sub">Tap any card to hear how it sounds. In the translator, hold the sign steady for a moment and it is spoken for you.</p>
+            <p class="section-sub">Tap any card to hear how it sounds. Hold a still sign for a moment, or make a moving sign like a wave, and it is spoken for you. The full 136-sign book has step-by-step lessons.</p>
           </div>
           <div class="filters" role="group" aria-label="Filter signs" data-reveal>
             <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-filter="greet" aria-pressed="false">Greetings</button>
             <button type="button" class="filter" data-filter="answer" aria-pressed="false">Answers</button>
             <button type="button" class="filter" data-filter="need" aria-pressed="false">Needs</button>
+            <button type="button" class="filter" data-filter="motion" aria-pressed="false">Moving signs</button>
           </div>
           <ul id="homeGuide" class="guide-grid" aria-label="Built-in signs"></ul>
+          <div class="guide-more" data-reveal>
+            <p>Learn 136 signs step by step: ASL and ISL alphabets, numbers, greetings, daily needs, health and more.</p>
+            <a href="#book" class="btn btn-ink btn-lg js-book">Open the Sign Book <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
         </div>
       </section>
 
@@ -289,6 +300,9 @@
           <button type="button" id="btnHome" class="btn-quiet home-btn" aria-label="Back to home">
             <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="lbl">Home</span>
           </button>
+          <button type="button" class="btn-quiet book-link js-book" aria-label="Open the Sign Book">
+            <svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span class="lbl">Sign Book</span>
+          </button>
           <div class="toggles" role="group" aria-label="Sensors">
             <button type="button" id="btnCamera" class="toggle" aria-pressed="false">
               <span class="pulse" aria-hidden="true"></span>
@@ -312,6 +326,13 @@
 
       <div class="studio">
         <div class="stage-col">
+          <div class="mode-row">
+            <div class="segmented mode-switch" role="group" aria-label="Detection mode">
+              <button type="button" id="modeConv" aria-pressed="true">Conversation</button>
+              <button type="button" id="modeSpell" aria-pressed="false">Fingerspelling<span class="lbl-long"> A–Z &amp; 0–9</span></button>
+            </div>
+            <p class="mode-hint" id="modeHint">30 signs, including moving signs like a wave.</p>
+          </div>
           <div class="stage" id="stage">
             <video id="video" playsinline autoplay muted></video>
             <canvas id="overlay" aria-hidden="true"></canvas>
@@ -334,6 +355,39 @@
         </div>
 
         <div class="text-col">
+          <section class="panel-card practice-card" id="practiceCard" aria-labelledby="practiceHeading" hidden>
+            <div class="card-head">
+              <h2 id="practiceHeading">Practice</h2>
+              <button type="button" id="btnPracticeExit" class="btn-icon" aria-label="End practice"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="practice-body">
+              <div class="practice-ill" id="practiceIll" aria-hidden="true"></div>
+              <div class="practice-copy">
+                <p class="practice-word" id="practiceWord"></p>
+                <ol class="practice-steps" id="practiceSteps"></ol>
+              </div>
+            </div>
+            <p class="practice-status" id="practiceStatus" role="status" aria-live="polite">Bring your hand into frame.</p>
+            <div class="mini-track dark" aria-hidden="true"><div class="mini-bar" id="practiceBar"></div></div>
+            <p class="soft-note neutral" id="practiceNote"></p>
+          </section>
+          <section class="panel-card spell-card" id="spellCard" aria-labelledby="spellHeading" hidden>
+            <div class="card-head">
+              <h2 id="spellHeading">Spelled Word</h2>
+              <div class="segmented mini" role="group" aria-label="Letters or numbers">
+                <button type="button" id="spellLetters" aria-pressed="true">ABC</button>
+                <button type="button" id="spellNumbers" aria-pressed="false">123</button>
+              </div>
+            </div>
+            <p id="spellText" class="say-text spell-text placeholder" aria-live="polite">Spell a letter</p>
+            <div class="spell-actions">
+              <button type="button" id="btnSpellSpace" class="chip-btn">Space</button>
+              <button type="button" id="btnSpellBack" class="chip-btn">Backspace</button>
+              <button type="button" id="btnSpellClear" class="chip-btn">Clear</button>
+              <button type="button" id="btnSpellSpeak" class="btn btn-accent btn-sm"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg>Speak word</button>
+            </div>
+            <p class="soft-note neutral">Hold each letter still. Open hand: space. Thumb down: delete. Wave: speak the word. J and Z are drawn in the air.</p>
+          </section>
           <section class="panel-card spoken" id="spokenCard" aria-labelledby="spokenHeading">
             <div class="card-head">
               <h2 id="spokenHeading">Spoken Output</h2>
@@ -349,6 +403,7 @@
                   <option value="ml-IN">മലയാളം Malayalam</option>
                   <option value="mr-IN">मराठी Marathi</option>
                   <option value="bn-IN">বাংলা Bengali</option>
+                  <option value="es-ES">Español Spanish</option>
                 </select>
               </label>
               <button type="button" id="btnRepeat" class="btn-icon" aria-label="Say it again"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></button>
@@ -363,16 +418,95 @@
             <p id="replyText" class="say-text placeholder" aria-live="polite">Turn on the microphone to see what they say.</p>
             <p id="replyInterim" class="interim"></p>
             <p id="micNotice" class="soft-note" hidden></p>
+            <div class="smart-replies" id="smartReplies" aria-label="Suggested replies" hidden></div>
+          </section>
+          <section class="panel-card convo-card" id="convoCard" aria-labelledby="convoHeading">
+            <div class="card-head">
+              <h2 id="convoHeading">Conversation</h2>
+              <button type="button" id="btnConvoClear" class="btn-icon" aria-label="Clear conversation"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            </div>
+            <ol class="convo-list" id="convoList" aria-live="polite"></ol>
           </section>
 
           <div class="tools" role="toolbar" aria-label="More tools">
             <button type="button" class="tool" data-open="0"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>Quick Speak &amp; SOS</span></button>
             <button type="button" class="tool" data-open="1"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Teach Any Sign</span></button>
-            <button type="button" class="tool" data-open="2"><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg><span>Sign Guide</span></button>
+            <button type="button" class="tool js-book"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span>Sign Book</span></button>
             <button type="button" class="tool" data-open="3"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Voice Settings</span></button>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- ================= VIEW 3: SIGN LANGUAGE BOOK ================= -->
+    <div id="screenBook" class="screen book" hidden>
+      <header class="book-bar">
+        <div class="wrap header-inner">
+          <a class="brand" href="#top" id="bookBrand" aria-label="ALL-LANGUAGE-AI, home">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="brand-word">ALL-LANGUAGE-AI</span>
+          </a>
+          <nav class="site-nav book-nav" aria-label="Sections">
+            <button type="button" class="nav-link" id="bookToHome">Home</button>
+            <button type="button" class="nav-link" id="bookToApp">Live Translator</button>
+            <span class="nav-link is-current" aria-current="page">Sign Book</span>
+            <button type="button" class="theme-btn" aria-label="Switch theme" aria-pressed="true">
+              <svg class="ico ico-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+              <svg class="ico ico-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <section class="book-hero" aria-labelledby="bookTitle">
+        <div class="wrap book-hero-grid">
+          <div>
+            <p class="eyebrow">Sign Language Book</p>
+            <h1 id="bookTitle">136 signs, <em>explained</em> by hand.</h1>
+            <p class="section-sub">ASL and ISL alphabets, numbers, and the everyday signs that matter most. Open any sign for step-by-step hand instructions, hear it spoken in six languages, then practise it live with your camera.</p>
+          </div>
+          <div class="mastery" aria-live="polite">
+            <p class="mastery-label">Book mastery</p>
+            <p class="mastery-num"><span id="masteryCount">0</span><span class="mastery-of"> / <span id="masteryTotal">136</span></span></p>
+            <div class="mastery-track" role="progressbar" aria-label="Signs practised" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="masteryBar"><i id="masteryFill"></i></div>
+            <p class="mastery-sub">signs practised on this device</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="book-tools">
+        <div class="wrap">
+          <label class="book-search" for="bookSearch">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only">Search the Sign Book</span>
+            <input type="search" id="bookSearch" autocomplete="off" spellcheck="false" placeholder="Ask: how to say doctor, ISL letter K, emergency, water in Hindi">
+          </label>
+          <div class="book-answer" id="bookAnswer" aria-live="polite" hidden></div>
+          <div class="chapter-tabs" role="tablist" aria-label="Chapters" id="chapterTabs"></div>
+          <div class="filters book-filters" role="group" aria-label="Filter signs" id="bookFilters">
+            <button type="button" class="filter" data-bf="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-bf="live" aria-pressed="false">Live detectable</button>
+            <button type="button" class="filter" data-bf="ASL" aria-pressed="false">ASL</button>
+            <button type="button" class="filter" data-bf="ISL" aria-pressed="false">ISL</button>
+            <button type="button" class="filter" data-bf="motion" aria-pressed="false">Motion</button>
+            <button type="button" class="filter" data-bf="learned" aria-pressed="false">Practised</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="book-body" aria-label="Signs">
+        <div class="wrap">
+          <p class="book-count" id="bookCount" aria-live="polite"></p>
+          <div id="bookChapters"></div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="wrap footer-inner">
+          <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span>Practice runs on your device. Your progress is saved only in this browser.</span></p>
+          <p class="credit">ASL descriptions follow standard ASL dictionaries. ISL letters follow the two-hand alphabet taught in India; regional signs vary, so teach the AI your own.</p>
+        </div>
+      </footer>
     </div>
   </main>
 
@@ -448,6 +582,15 @@
         </div>
 
         <div class="group">
+          <h3>Phrasing</h3>
+          <div class="segmented" role="group" aria-label="Phrasing">
+            <button type="button" id="phraseNatural" aria-pressed="true">Natural polite phrasing</button>
+            <button type="button" id="phraseExact" aria-pressed="false">Exact word readout</button>
+          </div>
+          <p class="soft-note neutral">Natural turns signs like WATER into "Excuse me, could I please have some water?"</p>
+        </div>
+
+        <div class="group">
           <h3>Sentence</h3>
           <p id="sentenceText" class="sentence" aria-live="polite">Your signs will collect here.</p>
           <div class="btn-row">
@@ -457,13 +600,55 @@
         </div>
 
         <div class="group">
-          <label class="field" for="voiceSelect">Voice
+          <h3>Voice tone</h3>
+          <div class="segmented three" role="group" aria-label="Voice tone" id="toneGroup">
+            <button type="button" data-tone="warm" aria-pressed="true">Warm &amp; Calm</button>
+            <button type="button" data-tone="clear" aria-pressed="false">Clear &amp; Slow</button>
+            <button type="button" data-tone="natural" aria-pressed="false">Everyday</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Voice quality</h3>
+          <div class="segmented three" role="group" aria-label="Voice quality" id="tierGroup">
+            <button type="button" data-tier="device" aria-pressed="true">Natural (instant)</button>
+            <button type="button" data-tier="neural" aria-pressed="false">Studio Human HD</button>
+            <button type="button" data-tier="api" aria-pressed="false">My API key</button>
+          </div>
+          <div class="tier-panel" id="neuralPanel" hidden>
+            <label class="field" for="personaSelect">Studio voice
+              <select id="personaSelect"></select>
+            </label>
+            <div class="mini-track" aria-hidden="true"><div class="mini-bar" id="neuralBar"></div></div>
+            <p class="soft-note neutral" id="neuralStatus">A one-time download of about 90 MB. It runs on your device and is saved for next time. English only; other languages use the natural voice.</p>
+          </div>
+          <details class="byok" id="byokPanel">
+            <summary>Bring your own API key (optional)</summary>
+            <label class="field" for="byokProvider">Provider
+              <select id="byokProvider"><option value="openai">OpenAI text to speech</option><option value="elevenlabs">ElevenLabs</option></select>
+            </label>
+            <label class="field" for="byokKey">API key
+              <input type="password" id="byokKey" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+            </label>
+            <label class="field" for="byokVoice">Voice (optional)
+              <input type="text" id="byokVoice" autocomplete="off" spellcheck="false" placeholder="OpenAI: coral · ElevenLabs: voice ID">
+            </label>
+            <div class="btn-row">
+              <button type="button" id="btnByokSave" class="btn btn-accent btn-sm">Save key</button>
+              <button type="button" id="btnByokForget" class="btn btn-ghost btn-sm">Forget key</button>
+            </div>
+            <p class="soft-note neutral">Your key stays in this browser only. When this voice is on, the words being spoken are sent straight to that provider and nowhere else.</p>
+          </details>
+        </div>
+
+        <div class="group">
+          <label class="field" for="voiceSelect">Device voice
             <select id="voiceSelect"><option value="">Loading voices</option></select>
           </label>
           <button type="button" id="btnPreviewVoice" class="btn btn-ghost btn-sm preview-btn"><svg class="ico" aria-hidden="true"><use href="#i-speaker"/></svg>Preview voice</button>
-          <p class="soft-note neutral voice-tip">Voices marked "Natural" sound the most human. On Windows, Microsoft Edge has the best natural voices, including Indian English and Hindi.</p>
+          <p class="soft-note neutral voice-tip">The most human voice on this device is chosen for you. Voices marked "Natural" sound best. On Windows, Microsoft Edge has natural voices for Indian English and Hindi.</p>
           <label class="field" for="rateRange">Speed <span id="rateValue" class="field-val">1.00x</span>
-            <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1">
+            <input type="range" id="rateRange" min="0.7" max="1.3" step="0.02" value="0.92">
           </label>
           <label class="field" for="langSelect">Their language (for live captions)
             <select id="langSelect">
@@ -495,10 +680,26 @@
     </div>
   </aside>
 
+  <!-- ================= SIGN DETAIL (Sign Book) ================= -->
+  <div class="scrim" id="bookScrim" hidden></div>
+  <aside class="drawer book-drawer" id="bookDrawer" role="dialog" aria-modal="true" aria-labelledby="bookDetailTitle" hidden>
+    <div class="drawer-head">
+      <h2 id="bookDetailTitle">Sign</h2>
+      <button type="button" id="btnBookClose" class="btn-icon" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-body" id="bookDetail"></div>
+  </aside>
+
   <script src="gestures.js" defer></script>
+  <script src="motion-engine.js" defer></script>
   <script src="trainer.js" defer></script>
   <script src="i18n.js" defer></script>
+  <script src="hand-svg.js" defer></script>
+  <script src="sign-book-data.js" defer></script>
+  <script src="voice-engine.js" defer></script>
+  <script src="assistant.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="sign-book.js" defer></script>
   <script src="home.js" defer></script>
 </body>
 </html>
