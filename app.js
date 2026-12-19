@@ -44,8 +44,10 @@
     captureBar: $('captureBar'), captureStatus: $('captureStatus'),
     customList: $('customList'), customCount: $('customCount'),
     btnExport: $('btnExport'), btnImport: $('btnImport'), importFile: $('importFile'),
-    quickGrid: $('quickGrid'), btnSOS: $('btnSOS'), sosState: $('sosState')
+    quickGrid: $('quickGrid'), btnSOS: $('btnSOS'), sosState: $('sosState'),
+    spokenCard: $('spokenCard'), replyCard: $('replyCard'), homeGuide: $('homeGuide'), siteHeader: $('siteHeader')
   };
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var ctx = el.overlay.getContext('2d');
 
   // ---------- State ----------
@@ -122,6 +124,7 @@
     return null;
   }
 
+  var currentUtterance = null;
   function speak(text) {
     text = String(text || '').trim();
     if (!text) return;
@@ -136,6 +139,10 @@
     u.rate = parseFloat(el.rateRange.value) || 1;
     u.pitch = 1;
     u.volume = 1;
+    // Live waveform on the Spoken Output panel while this utterance plays.
+    currentUtterance = u;
+    u.onstart = function () { if (currentUtterance === u) el.spokenCard.classList.add('speaking'); };
+    u.onend = u.onerror = function () { if (currentUtterance === u) el.spokenCard.classList.remove('speaking'); };
     // Some engines drop an utterance queued in the same tick as cancel().
     setTimeout(function () { synth.speak(u); }, 30);
   }
@@ -224,7 +231,7 @@
   function ensureModel() {
     if (state.landmarker) return Promise.resolve(state.landmarker);
     if (state.modelPromise) return state.modelPromise;
-    setModelBadge('loading', 'Getting ready…');
+    setModelBadge('loading', 'Getting ready');
     state.modelPromise = import(MP_ESM).then(function (mp) {
       return mp.FilesetResolver.forVisionTasks(MP_WASM).then(function (fileset) {
         var opts = function (delegate) {
@@ -308,7 +315,7 @@
       updateStageSize();
       el.stage.classList.add('live');
       el.stageOff.hidden = true;
-      if (!state.landmarker) setModelBadge('loading', 'Getting ready…');
+      if (!state.landmarker) setModelBadge('loading', 'Getting ready');
       setSensor(el.btnCamera, el.camState, 'on');
       state.lastVideoTime = -1;
       cancelAnimationFrame(state.rafId);
@@ -364,7 +371,7 @@
 
   function processHands(hands, now) {
     if (state.capturing) {
-      G.drawHands(ctx, hands, el.overlay.width, el.overlay.height, '#FFD600');
+      G.drawHands(ctx, hands, el.overlay.width, el.overlay.height, '#E9DFC9');
       return;
     }
     var match = null, source = '';
@@ -377,7 +384,7 @@
       }
     }
     var r = stabilizer.update(match ? match.id : null, now);
-    var color = r.status === 'confirmed' ? '#00E676' : '#FFD600';
+    var color = r.status === 'confirmed' ? '#6FCFA6' : '#E9DFC9';
     G.drawHands(ctx, hands, el.overlay.width, el.overlay.height, color);
     showDetection(match, source, r, hands.length > 0);
     if (r.fired && match) onSignConfirmed(match.text);
@@ -389,8 +396,8 @@
     if (!state.camOn) status = 'Turn on the camera to start';
     else if (!handVisible) status = 'Show a sign to the camera';
     else if (!match) status = 'Hand found. Try a sign';
-    else if (r.status === 'confirmed') { status = 'Got it ✓'; cls = 'confirmed'; }
-    else { status = 'Hold still…'; cls = 'holding'; }
+    else if (r.status === 'confirmed') { status = 'Got it'; cls = 'confirmed'; }
+    else { status = 'Hold steady'; cls = 'holding'; }
     if (status !== lastStatusText) {
       el.handStatus.textContent = status;
       el.handStatus.className = 'hand-chip' + (cls ? ' ' + cls : '');
@@ -399,7 +406,7 @@
     el.stage.classList.toggle('holding', cls === 'holding');
     el.stage.classList.toggle('confirmed', cls === 'confirmed');
     var pct = Math.round((r.progress || 0) * 100);
-    el.holdBar.style.width = pct + '%';
+    el.holdBar.style.transform = 'scaleX(' + (pct / 100) + ')';
     el.holdProgress.setAttribute('aria-valuenow', String(pct));
     el.holdProgress.classList.toggle('done', r.status === 'confirmed');
     el.detLabel.textContent = match ? '“' + match.text + '”' : '';
@@ -472,6 +479,7 @@
     }
     state.recognition = rec;
     state.micOn = true;
+    el.replyCard.classList.add('listening');
     el.micNotice.hidden = true;
     setSensor(el.btnMic, el.micState, 'on');
     renderReplies();
@@ -483,6 +491,7 @@
     state.recognition = null;
     if (rec) { try { rec.abort(); } catch (e) { /* ignore */ } }
     el.replyInterim.textContent = '';
+    el.replyCard.classList.remove('listening');
     setSensor(el.btnMic, el.micState, 'off');
   }
 
@@ -666,6 +675,8 @@
     stopCamera();
     stopMic();
     if (hasTTS) window.speechSynthesis.cancel();
+    currentUtterance = null;
+    el.spokenCard.classList.remove('speaking');
     stopLocation();
     el.captureBar.style.width = '0%';
     el.btnCapture.disabled = false;
@@ -881,24 +892,41 @@
   }
 
   // ---------- Screens ----------
+  // Crossfade + glide between the two views (~320ms). Instant when motion is reduced.
+  var swapTimer = 0;
+  function swapScreens(from, to) {
+    clearTimeout(swapTimer);
+    el.screenHome.classList.remove('is-leaving', 'is-entering');
+    el.screenApp.classList.remove('is-leaving', 'is-entering');
+    var finish = function () {
+      from.hidden = true;
+      from.classList.remove('is-leaving');
+      to.classList.add('is-entering');
+      to.hidden = false;
+      window.scrollTo(0, 0);
+      void to.offsetWidth; // commit the start state before transitioning
+      to.classList.remove('is-entering');
+    };
+    if (reduceMotion || from.hidden) { finish(); return; }
+    from.classList.add('is-leaving');
+    swapTimer = setTimeout(finish, 160);
+  }
   function showApp(push) {
-    el.screenHome.hidden = true;
-    el.screenApp.hidden = false;
-    window.scrollTo(0, 0);
+    swapScreens(el.screenHome, el.screenApp);
     if (push && history.pushState) history.pushState({ screen: 'app' }, '', '#translate');
   }
   function showHome() {
     closeDrawer();
     stopAll(true); // leaving the translator always switches every sensor off
-    el.screenApp.hidden = true;
-    el.screenHome.hidden = false;
-    window.scrollTo(0, 0);
+    swapScreens(el.screenApp, el.screenHome);
   }
-  el.btnStart.addEventListener('click', function () {
+  function launchTranslator() {
     primeSpeech();
     showApp(true);
     startCamera(); // one tap: open the translator and the camera together
-  });
+  }
+  el.btnStart.addEventListener('click', launchTranslator);
+  document.querySelectorAll('.js-launch').forEach(function (b) { b.addEventListener('click', launchTranslator); });
   el.btnHome.addEventListener('click', function () {
     if (history.state && history.state.screen === 'app') history.back();
     else showHome();
@@ -911,33 +939,131 @@
   // =====================================================================
   // WIRING
   // =====================================================================
-  var SIGN_ICONS = {
-    open_palm: '✋', thumbs_up: '👍', thumbs_down: '👎', peace: '✌️', index_up: '☝️',
-    fist: '✊', ok: '👌', call_me: '🤙', ily: '🤟', both_open: '🙌'
+  // Two-word hints for the home Sign Guide.
+  var SIGN_HINTS = {
+    open_palm: 'Open palm', thumbs_up: 'Thumb up', thumbs_down: 'Thumb down', peace: 'Two fingers',
+    index_up: 'Index raised', fist: 'Closed fist', ok: 'Pinched circle', call_me: 'Thumb & pinky',
+    ily: 'ILY handshape', both_open: 'Both palms'
   };
+
+  // ---------- Thin-line hand illustrations (generated, 64x64, 1.5 stroke) ----------
+  // Finger order: index, middle, ring, pinky. 'e' = extended, 'c' = curled.
+  var HAND_POSES = {
+    open_palm:   { f: 'eeee', thumb: 'out', spread: true },
+    thumbs_up:   { f: 'cccc', thumb: 'up' },
+    thumbs_down: { f: 'cccc', thumb: 'up', flip: true },
+    peace:       { f: 'eecc', thumb: 'tuck', spread: true },
+    index_up:    { f: 'eccc', thumb: 'tuck' },
+    fist:        { f: 'cccc', thumb: 'tuck' },
+    ok:          { f: 'peee', thumb: 'pinch', spread: true },
+    call_me:     { f: 'ccce', thumb: 'out', spread: true },
+    ily:         { f: 'ecce', thumb: 'out', spread: true },
+    both_open:   { two: true }
+  };
+  function handShape(pose) {
+    var xs = [23.2, 29.4, 35.6, 41.4], lens = [19, 22, 20, 15.5], spread = [-10, -3, 4, 12], w = 5.8, out = '';
+    var folds = '';
+    for (var i = 0; i < 4; i++) {
+      var st = pose.f.charAt(i);
+      if (st === 'p') continue;
+      if (st === 'e') {
+        var L = lens[i], a = pose.spread ? spread[i] : 0;
+        out += '<rect class="f" x="' + (xs[i] - w / 2) + '" y="' + (31 - L) + '" width="' + w + '" height="' + (L + 8) + '" rx="' + (w / 2) +
+          '" transform="rotate(' + a + ' ' + xs[i] + ' 34)"/>';
+      } else {
+        // curled: a rounded knuckle above the palm, fingertip fold inside it
+        out += '<rect class="f" x="' + (xs[i] - w / 2) + '" y="25.5" width="' + w + '" height="12" rx="' + (w / 2) + '"/>';
+        folds += '<path d="M' + (xs[i] - 2.1) + ' 36.5h4.2"/>';
+      }
+    }
+    if (pose.thumb === 'out') out += '<rect class="f" x="15.4" y="30" width="6.6" height="18" rx="3.3" transform="rotate(-50 18.7 47)"/>';
+    if (pose.thumb === 'up') out += '<rect class="f" x="15.6" y="11" width="6.6" height="27" rx="3.3" transform="rotate(-12 18.9 37)"/>';
+    // palm, open at the top so finger bases read as knuckles; wrist lines below
+    out += '<path class="f" d="M20 31v15c0 6.2 4.3 10 10 10h3.5c6.3 0 10.5-3.8 10.5-10.2V31"/><path d="M24.5 55.2V62M39.5 53.8V62"/>';
+    out += folds;
+    if (pose.thumb === 'tuck') out += '<rect class="f" x="18.8" y="38.5" width="17.5" height="6.4" rx="3.2"/>';
+    if (pose.thumb === 'pinch') out += '<circle class="f" cx="20.5" cy="26.5" r="6.2"/><path d="M20 32.7c-2.2 3.4-2.6 7.2-1.6 11"/>';
+    return out;
+  }
+  function handSVG(id) {
+    var pose = HAND_POSES[id] || HAND_POSES.open_palm, body;
+    if (pose.two) {
+      var open = handShape(HAND_POSES.open_palm);
+      body = '<g transform="translate(-3 14) scale(.6)">' + open + '</g>' +
+        '<g transform="translate(67 14) scale(-.6 .6)">' + open + '</g>';
+    } else {
+      body = handShape(pose);
+      if (pose.flip) body = '<g transform="rotate(180 32 35.5)">' + body + '</g>';
+    }
+    return '<svg class="hand-ill" viewBox="6 6 52 58" aria-hidden="true" focusable="false">' + body + '</svg>';
+  }
+
   function renderBuiltins() {
-    [el.builtinList].forEach(function (list) {
-      list.innerHTML = '';
-      G.BUILTIN.forEach(function (s) {
-        var li = document.createElement('li');
-        var icon = document.createElement('span');
-        icon.className = 'sign-emoji';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = SIGN_ICONS[s.id] || '✋';
-        var body = document.createElement('div');
-        var word = document.createElement('span');
-        word.className = 'sign-word';
-        word.textContent = s.text;
-        var how = document.createElement('span');
-        how.className = 'sign-how';
-        how.textContent = s.how;
-        body.appendChild(word);
-        body.appendChild(how);
-        li.appendChild(icon);
-        li.appendChild(body);
-        list.appendChild(li);
+    el.builtinList.innerHTML = '';
+    if (el.homeGuide) el.homeGuide.innerHTML = '';
+    G.BUILTIN.forEach(function (s, i) {
+      // Translator guide: illustration + phrase + full description.
+      var li = document.createElement('li');
+      li.innerHTML = handSVG(s.id); // static markup generated above, no user data
+      var body = document.createElement('div');
+      var word = document.createElement('span');
+      word.className = 'sign-word';
+      word.textContent = s.text;
+      var how = document.createElement('span');
+      how.className = 'sign-how';
+      how.textContent = s.how;
+      body.appendChild(word);
+      body.appendChild(how);
+      li.appendChild(body);
+      el.builtinList.appendChild(li);
+
+      // Home guide card.
+      if (!el.homeGuide) return;
+      var card = document.createElement('li');
+      card.className = 'sign-card';
+      card.setAttribute('data-reveal', '');
+      card.style.setProperty('--d', ((i % 5) * 0.05) + 's');
+      card.title = s.how;
+      card.innerHTML = handSVG(s.id);
+      var phrase = document.createElement('span');
+      phrase.className = 'sign-phrase';
+      phrase.textContent = s.text;
+      var hint = document.createElement('span');
+      hint.className = 'sign-hint';
+      hint.textContent = SIGN_HINTS[s.id] || s.name;
+      card.appendChild(phrase);
+      card.appendChild(hint);
+      el.homeGuide.appendChild(card);
+    });
+  }
+
+  // ---------- Home: sticky header, smooth anchors, scroll reveals ----------
+  function initHome() {
+    var onScroll = function () { el.siteHeader.classList.toggle('scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    document.querySelectorAll('[data-scroll]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var target = document.getElementById(a.getAttribute('data-scroll'));
+        if (!target) return;
+        e.preventDefault(); // no hash change: keeps Back reserved for the translator
+        if (a.getAttribute('data-scroll') === 'top') { window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       });
     });
+
+    var items = document.querySelectorAll('[data-reveal]');
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      items.forEach(function (n) { n.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    items.forEach(function (n) { io.observe(n); });
   }
 
   el.btnCamera.addEventListener('click', function () { if (state.camOn) stopCamera(); else startCamera(); });
@@ -1005,6 +1131,7 @@
     setMode(s.autoSpeak !== false);
     renderSentence();
     renderBuiltins();
+    initHome();
     renderCustomList();
     setSOSArmed(false);
     if (!SR) {

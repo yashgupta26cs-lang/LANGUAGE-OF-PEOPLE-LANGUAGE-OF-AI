@@ -207,22 +207,26 @@
   function drawHands(ctx, hands, w, h, color) {
     ctx.clearRect(0, 0, w, h);
     if (!hands || !hands.length) return;
-    var lw = Math.max(2, Math.round(Math.min(w, h) / 160));
-    var r = Math.max(3, Math.round(lw * 1.6));
+    var lw = Math.max(1.5, Math.min(w, h) / 240);
+    var r = Math.max(2.5, lw * 1.7);
     hands.forEach(function (lm) {
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = 'rgba(246, 243, 238, 0.82)';
       ctx.lineWidth = lw;
-      ctx.lineCap = 'square';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
       CONNECTIONS.forEach(function (c) {
         ctx.moveTo(lm[c[0]].x * w, lm[c[0]].y * h);
         ctx.lineTo(lm[c[1]].x * w, lm[c[1]].y * h);
       });
       ctx.stroke();
-      ctx.fillStyle = color || '#FFD600';
+      ctx.fillStyle = color || '#E9DFC9';
+      ctx.beginPath();
       lm.forEach(function (p) {
-        ctx.fillRect(p.x * w - r, p.y * h - r, r * 2, r * 2); // square points: no rounded shapes
+        ctx.moveTo(p.x * w + r, p.y * h);
+        ctx.arc(p.x * w, p.y * h, r, 0, Math.PI * 2);
       });
+      ctx.fill();
     });
   }
 

@@ -40,16 +40,16 @@ The top bar has **Home**, one-tap **Camera** (with a flip button on phones), **M
 
 | Sign | Speaks |
 |---|---|
-| ✋ Open palm | Hello |
-| 👍 Thumbs up | Yes |
-| 👎 Thumbs down | No |
-| ✌️ Peace / V | I need water |
-| ☝️ Index finger up | Please wait |
-| ✊ Closed fist | Please help me |
-| 👌 OK sign | I am okay |
-| 🤙 Call-me | Please call someone |
-| 🤟 I-love-you | Thank you |
-| 🙌 Both hands open | Stop, please listen |
+| Open palm | Hello |
+| Thumbs up | Yes |
+| Thumbs down | No |
+| Peace / V | I need water |
+| Index finger up | Please wait |
+| Closed fist | Please help me |
+| OK sign | I am okay |
+| Call-me | Please call someone |
+| I-love-you | Thank you |
+| Both hands open | Stop, please listen |
 
 A sign must be held for 850 ms before it is spoken, with a 2 s pause before the same sign repeats. Custom signs are checked before the built-in ones. The only sound the app makes is the spoken voice.
 
@@ -62,10 +62,10 @@ Everything runs on your device. Video, audio and custom signs never leave it. Th
 | File | Purpose |
 |---|---|
 | `index.html` | Home screen, live translator screen and tools drawer |
-| `styles.css` | Calm, warm theme for phone and desktop |
+| `styles.css` | Editorial alabaster and ink design system, motion, responsive layout |
+| `assets/` | Editorial photography (Unsplash License) |
 | `app.js` | Screens, drawer, camera/mic/location, MediaPipe runner, speech in and out, sentence builder, SOS |
 | `gestures.js` | Wrist-relative normalized landmark math, 10-sign classifier, hold-to-confirm stabilizer |
-| `hero3d.js` | Decorative 3D hand on the home screen (Three.js, loads after the page; optional) |
 | `trainer.js` | "Teach Any Sign" KNN trainer with localStorage and JSON import/export |
 
 ## Run locally

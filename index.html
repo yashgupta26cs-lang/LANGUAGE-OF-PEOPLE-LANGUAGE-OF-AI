@@ -3,176 +3,227 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF6EE">
-  <meta name="description" content="ALL-LANGUAGE-AI turns sign language into spoken voice, and spoken replies into live text. Free, private, runs in your browser.">
-  <title>ALL-LANGUAGE-AI — LANGUAGE OF PEOPLE = LANGUAGE OF AI</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%234F46E5%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23FFB38A%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#F6F3EE">
+  <meta name="description" content="ALL-LANGUAGE-AI turns sign language into spoken voice, and spoken replies into live captions. Free, private, and it runs in your browser.">
+  <title>ALL-LANGUAGE-AI | Every gesture deserves a voice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2317191C%27/%3E%3Cpath d=%27M9 22V12m5 10V9m5 13V11m4 11v-7%27 stroke=%27%23F6F3EE%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="preload" as="image" href="assets/hero-hands.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.className += ' js';</script>
 </head>
 <body>
-  <!-- Reusable line icons -->
+  <!-- Line icons: one family, 24px grid, 1.5 stroke -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M15 10l4.5-2.5v9L15 14M4 7h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v7.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3.3 15a1.6 1.6 0 0 1 2.4-2.1L8 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <defs>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7.5h11.5v9H3zM14.5 10.5l6-3v9l-6-3"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M9.25 6a2.75 2.75 0 0 1 5.5 0v5.5a2.75 2.75 0 0 1-5.5 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9.5L5 19.5V16H4z"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 6.6 6.6 1.9-6.6 1.9-1.9 6.6-1.9-6.6L3.5 12l6.6-1.9z"/></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5V5.75a1.25 1.25 0 0 1 2.5 0V11M10.5 4.75a1.25 1.25 0 0 1 2.5 0V11M13 5.75a1.25 1.25 0 0 1 2.5 0V11.5M15.5 8.25a1.25 1.25 0 0 1 2.5 0v5.25A6.5 6.5 0 0 1 11.5 20h-.3a5.5 5.5 0 0 1-4.3-2.1L4.2 14.5a1.4 1.4 0 0 1 2.1-1.8L8 14.5"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 4.5V9H9"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-captions" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17zM7 11h4M13 11h4M7 14.5h7M16 14.5h1"/></symbol>
+    </defs>
   </svg>
-
-  <div class="bg-hands" aria-hidden="true">
-    <svg class="bh bh1"><use href="#i-hand"/></svg>
-    <svg class="bh bh2"><use href="#i-hand"/></svg>
-    <svg class="bh bh3"><use href="#i-hand"/></svg>
-    <svg class="bh bh4"><use href="#i-hand"/></svg>
-    <svg class="bh bh5"><use href="#i-hand"/></svg>
-    <svg class="bh bh6"><use href="#i-hand"/></svg>
-  </div>
 
   <a class="skip" href="#main">Skip to content</a>
   <div id="notice" class="toast" role="status" aria-live="polite" hidden></div>
 
   <main id="main">
-    <!-- ================= SCREEN 1: HOME ================= -->
-    <section id="screenHome" class="screen home" aria-labelledby="homeTitle">
-      <header class="home-header">
-        <div class="logo"><span class="logo-mark" aria-hidden="true"><svg><use href="#i-hand"/></svg></span><span class="logo-text">ALL-LANGUAGE-AI</span></div>
-        <button type="button" class="nav-link" data-open="2">Sign guide</button>
+    <!-- ================= VIEW 1: HOME ================= -->
+    <div id="screenHome" class="screen home">
+      <header class="site-header" id="siteHeader">
+        <div class="wrap header-inner">
+          <a class="brand" href="#top" data-scroll="top" aria-label="ALL-LANGUAGE-AI, back to top">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="brand-word">ALL-LANGUAGE-AI</span>
+          </a>
+          <nav class="site-nav" aria-label="Primary">
+            <a href="#how" class="nav-link" data-scroll="how">How It Works</a>
+            <a href="#guide" class="nav-link" data-scroll="guide">Sign Guide</a>
+            <button type="button" class="btn btn-ink btn-sm js-launch">Launch Translator</button>
+          </nav>
+        </div>
       </header>
 
-      <div class="hero">
+      <section class="hero wrap" id="top" aria-labelledby="homeTitle">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Language of people = language of AI</p>
-          <h1 id="homeTitle">Your hands speak.<br><span class="grad">Everyone understands.</span></h1>
-          <p class="lead">Show a sign to your camera and your phone says it out loud. When they reply, their words appear as big live text.</p>
-          <div class="cta-row">
-            <button type="button" id="btnStart" class="btn-start">Let's Start <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="eyebrow" data-enter>Language of people = language of AI</p>
+          <h1 id="homeTitle" data-enter>Every gesture deserves a <em>voice.</em></h1>
+          <p class="lead" data-enter>Sign to your camera and ALL-LANGUAGE-AI speaks your words aloud. When someone answers, their reply appears as clear live captions.</p>
+          <div class="cta-row" data-enter>
+            <button type="button" id="btnStart" class="btn btn-accent btn-lg">Let's Start <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <a href="#guide" class="btn btn-ghost btn-lg" data-scroll="guide">View Sign Guide</a>
           </div>
-          <ul class="chips" aria-label="Highlights">
-            <li>Free</li>
-            <li>Private, nothing is uploaded</li>
-            <li>Works on any phone</li>
+          <ul class="hero-facts" data-enter aria-label="Highlights">
+            <li>Free to use</li>
+            <li>Runs in your browser</li>
+            <li>Any sign language</li>
           </ul>
         </div>
+        <figure class="hero-figure" data-enter-photo>
+          <div class="photo">
+            <img src="assets/hero-hands.jpg" width="1400" height="2100" alt="Two hands raised together in warm natural light" fetchpriority="high" decoding="async">
+          </div>
+          <figcaption class="photo-tag"><span class="tag-line"></span>Spoken the moment you sign</figcaption>
+        </figure>
+      </section>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="halo"></div>
-          <div class="orb"></div>
-          <div id="hero3d" class="hero3d"></div>
-          <div id="heroCaption" class="hero-caption show">“Hello”</div>
-        </div>
-      </div>
-
-      <section class="steps" aria-label="How it works">
-        <div class="step">
-          <span class="step-ico"><svg><use href="#i-hand"/></svg></span>
-          <div><h2>Show a sign</h2><p>Hold it still for a moment.</p></div>
-        </div>
-        <div class="step">
-          <span class="step-ico warm"><svg><use href="#i-speaker"/></svg></span>
-          <div><h2>It's spoken aloud</h2><p>In the voice and language you pick.</p></div>
-        </div>
-        <div class="step">
-          <span class="step-ico mint"><svg><use href="#i-chat"/></svg></span>
-          <div><h2>Read their reply</h2><p>Their speech turns into live text.</p></div>
+      <section class="section how" id="how" aria-labelledby="howTitle">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">How it works</p>
+            <h2 id="howTitle">A conversation in three quiet steps.</h2>
+          </div>
+          <ol class="steps">
+            <li class="step" data-reveal>
+              <div class="photo step-photo"><img src="assets/step-sign.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="Two friends signing with raised hands against a bright sky" style="object-position:50% 80%"></div>
+              <span class="step-num">01</span>
+              <h3>Show a Sign</h3>
+              <p>Hold a sign steady in front of your camera. Both hands are tracked, right on your device.</p>
+            </li>
+            <li class="step" data-reveal style="--d:.08s">
+              <div class="photo step-photo"><img src="assets/step-heard.jpg" width="1000" height="667" loading="lazy" decoding="async" alt="A person holding a smartphone in soft daylight" style="object-position:62% 50%"></div>
+              <span class="step-num">02</span>
+              <h3>Heard Instantly</h3>
+              <p>Your sign is spoken aloud in a natural voice and the language you choose.</p>
+            </li>
+            <li class="step" data-reveal style="--d:.16s">
+              <div class="photo step-photo"><img src="assets/step-reply.jpg" width="1000" height="1500" loading="lazy" decoding="async" alt="Two people talking across a table over coffee" style="object-position:50% 40%"></div>
+              <span class="step-num">03</span>
+              <h3>Read Their Reply</h3>
+              <p>Their spoken answer appears as large live captions you can read at a glance.</p>
+            </li>
+          </ol>
         </div>
       </section>
-    </section>
 
-    <!-- ================= SCREEN 2: LIVE TRANSLATOR ================= -->
-    <section id="screenApp" class="screen app" aria-label="Live translator" hidden>
-      <nav class="topbar" aria-label="Controls">
-        <button type="button" id="btnHome" class="icon-btn home-btn" aria-label="Back to home">
-          <svg><use href="#i-back"/></svg><span class="lbl">Home</span>
-        </button>
-        <div class="toggles">
-          <button type="button" id="btnCamera" class="toggle" aria-pressed="false">
-            <svg><use href="#i-camera"/></svg><span class="lbl">Camera</span><span class="state" id="camState">Off</span>
-          </button>
-          <button type="button" id="btnFlip" class="icon-btn flip-btn" aria-label="Switch between front and back camera" hidden>
-            <svg><use href="#i-flip"/></svg>
-          </button>
-          <button type="button" id="btnMic" class="toggle" aria-pressed="false">
-            <svg><use href="#i-mic"/></svg><span class="lbl">Mic</span><span class="state" id="micState">Off</span>
-          </button>
-          <button type="button" id="btnLocation" class="toggle" aria-pressed="false">
-            <svg><use href="#i-pin"/></svg><span class="lbl">Location</span><span class="state" id="locState">Off</span>
-          </button>
+      <section class="section guide" id="guide" aria-labelledby="guideTitle">
+        <div class="wrap">
+          <div class="section-head split" data-reveal>
+            <div>
+              <p class="eyebrow">Sign guide</p>
+              <h2 id="guideTitle">Ten signs, ready when you are.</h2>
+            </div>
+            <p class="section-sub">Hold any of these steady for a moment and it is spoken aloud. You can teach your own signs, in any sign language, inside the translator.</p>
+          </div>
+          <ul id="homeGuide" class="guide-grid" aria-label="Built-in signs"></ul>
+          <div class="guide-cta" data-reveal>
+            <button type="button" class="btn btn-ink btn-lg js-launch">Launch Translator <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
         </div>
-        <button type="button" id="btnStopAll" class="stop-btn"><svg><use href="#i-stop"/></svg><span class="lbl">Stop</span></button>
+      </section>
+
+      <footer class="site-footer">
+        <div class="wrap footer-inner">
+          <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span>Runs directly in your browser. Camera and microphone stay private on your device.</span></p>
+          <p class="credit">ALL-LANGUAGE-AI &middot; Language of people = language of AI &middot; Photography from Unsplash</p>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ================= VIEW 2: LIVE TRANSLATOR STUDIO ================= -->
+    <div id="screenApp" class="screen app" hidden>
+      <nav class="topbar" aria-label="Translator controls">
+        <div class="topbar-inner">
+          <button type="button" id="btnHome" class="btn-quiet home-btn" aria-label="Back to home">
+            <svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="lbl">Home</span>
+          </button>
+          <div class="toggles" role="group" aria-label="Sensors">
+            <button type="button" id="btnCamera" class="toggle" aria-pressed="false">
+              <span class="pulse" aria-hidden="true"></span>
+              <svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg><span class="lbl">Camera</span><span class="state" id="camState">Off</span>
+            </button>
+            <button type="button" id="btnFlip" class="toggle flip-btn" aria-label="Switch between front and back camera" hidden>
+              <svg class="ico" aria-hidden="true"><use href="#i-flip"/></svg><span class="lbl">Flip</span>
+            </button>
+            <button type="button" id="btnMic" class="toggle" aria-pressed="false">
+              <span class="pulse" aria-hidden="true"></span>
+              <svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span class="lbl"><span class="lbl-long">Microphone</span><span class="lbl-short">Mic</span></span><span class="state" id="micState">Off</span>
+            </button>
+            <button type="button" id="btnLocation" class="toggle" aria-pressed="false">
+              <span class="pulse" aria-hidden="true"></span>
+              <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="lbl">Location</span><span class="state" id="locState">Off</span>
+            </button>
+          </div>
+          <button type="button" id="btnStopAll" class="stop-btn"><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg><span class="lbl">Stop All</span></button>
+        </div>
       </nav>
 
-      <div class="workspace">
+      <div class="studio">
         <div class="stage-col">
           <div class="stage" id="stage">
             <video id="video" playsinline autoplay muted></video>
             <canvas id="overlay" aria-hidden="true"></canvas>
             <div class="stage-off" id="stageOff">
-              <svg aria-hidden="true"><use href="#i-camera"/></svg>
-              <p>Camera is off</p>
-              <button type="button" id="btnCameraInline" class="btn-soft">Turn on camera</button>
+              <svg class="ico ico-lg" aria-hidden="true"><use href="#i-camera"/></svg>
+              <p class="stage-off-title">Turn on your camera to begin signing</p>
+              <p class="stage-off-sub">Video never leaves this device.</p>
+              <button type="button" id="btnCameraInline" class="btn btn-light">Turn on camera</button>
             </div>
-            <div class="stage-loading" id="modelBadge" hidden>Getting ready…</div>
+            <div class="stage-loading" id="modelBadge" hidden>Getting ready</div>
             <div class="stage-message" id="stageMessage" hidden></div>
-          </div>
-          <div class="stage-foot">
-            <div class="hand-chip" id="handStatus" role="status" aria-live="polite">Show a sign to the camera</div>
             <div class="hold-track" id="holdProgress" role="progressbar" aria-label="Hold to speak" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <div class="hold-bar" id="holdBar"></div>
             </div>
+          </div>
+          <div class="stage-foot">
+            <div class="hand-chip" id="handStatus" role="status" aria-live="polite">Show a sign to the camera</div>
             <div class="det-row"><span id="detLabel" class="det-label"></span><span id="detSource" class="det-src"></span></div>
           </div>
         </div>
 
         <div class="text-col">
-          <section class="say-card spoken" aria-labelledby="spokenHeading">
+          <section class="panel-card spoken" id="spokenCard" aria-labelledby="spokenHeading">
             <div class="card-head">
-              <h2 id="spokenHeading"><span class="dot dot-spoken" aria-hidden="true"></span>Spoken</h2>
-              <button type="button" id="btnRepeat" class="icon-btn small" aria-label="Say it again"><svg><use href="#i-repeat"/></svg></button>
+              <h2 id="spokenHeading">Spoken Output</h2>
+              <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <button type="button" id="btnRepeat" class="btn-icon" aria-label="Say it again"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></button>
             </div>
             <p id="spokenText" class="say-text placeholder" aria-live="polite">Your signs will appear here.</p>
           </section>
-          <section class="say-card reply" aria-labelledby="replyHeading">
+          <section class="panel-card reply" id="replyCard" aria-labelledby="replyHeading">
             <div class="card-head">
-              <h2 id="replyHeading"><span class="dot dot-reply" aria-hidden="true"></span>Their reply</h2>
+              <h2 id="replyHeading">Live Reply Captions</h2>
+              <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             </div>
-            <p id="replyText" class="say-text placeholder" aria-live="polite">Turn on the mic to see what they say.</p>
+            <p id="replyText" class="say-text placeholder" aria-live="polite">Turn on the microphone to see what they say.</p>
             <p id="replyInterim" class="interim"></p>
             <p id="micNotice" class="soft-note" hidden></p>
           </section>
 
           <div class="tools" role="toolbar" aria-label="More tools">
-            <button type="button" class="tool" data-open="0"><svg><use href="#i-chat"/></svg><span>Quick speak</span></button>
-            <button type="button" class="tool" data-open="1"><svg><use href="#i-spark"/></svg><span>Teach a sign</span></button>
-            <button type="button" class="tool" data-open="2"><svg><use href="#i-hand"/></svg><span>Sign guide</span></button>
-            <button type="button" class="tool" data-open="3"><svg><use href="#i-sliders"/></svg><span>Voice</span></button>
+            <button type="button" class="tool" data-open="0"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>Quick Speak &amp; SOS</span></button>
+            <button type="button" class="tool" data-open="1"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Teach Any Sign</span></button>
+            <button type="button" class="tool" data-open="2"><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg><span>Sign Guide</span></button>
+            <button type="button" class="tool" data-open="3"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Voice Settings</span></button>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
-  <!-- ================= DRAWER (secondary tools) ================= -->
+  <!-- ================= SLIDE-OVER (secondary tools) ================= -->
   <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
-    <div class="drawer-grip" aria-hidden="true"></div>
     <div class="drawer-head">
       <h2 id="drawerTitle">Tools</h2>
-      <button type="button" id="btnDrawerClose" class="icon-btn" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      <button type="button" id="btnDrawerClose" class="btn-icon" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <div class="tabs" role="tablist" aria-label="Tools">
-      <button type="button" role="tab" id="tabQuick" aria-controls="panelQuick" aria-selected="true">Quick speak</button>
+      <button type="button" role="tab" id="tabQuick" aria-controls="panelQuick" aria-selected="true">Quick Speak</button>
       <button type="button" role="tab" id="tabTeach" aria-controls="panelTeach" aria-selected="false" tabindex="-1">Teach</button>
       <button type="button" role="tab" id="tabGuide" aria-controls="panelGuide" aria-selected="false" tabindex="-1">Guide</button>
       <button type="button" role="tab" id="tabVoice" aria-controls="panelVoice" aria-selected="false" tabindex="-1">Voice</button>
@@ -190,7 +241,7 @@
           <button type="button" class="quick" data-say="Please speak clearly, I am reading captions">Please speak clearly, I am reading captions</button>
           <button type="button" class="quick" data-say="Thank you">Thank you</button>
           <button type="button" id="btnSOS" class="quick sos">
-            <span class="sos-title">SOS · Speak my location</span>
+            <span class="sos-title">SOS &middot; Speak my location</span>
             <span id="sosState" class="sos-state">Turn on Location to include where you are</span>
           </button>
         </div>
@@ -202,7 +253,7 @@
         <label class="field" for="teachPhrase">What should this sign say?
           <input type="text" id="teachPhrase" maxlength="300" autocomplete="off" placeholder="e.g. नमस्ते, ನಮಸ್ಕಾರ, Where is the bus?">
         </label>
-        <button type="button" id="btnCapture" class="btn-primary wide">Capture sign</button>
+        <button type="button" id="btnCapture" class="btn btn-accent wide">Capture sign</button>
         <div class="mini-track" id="captureProgress" role="progressbar" aria-label="Capture progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="mini-bar" id="captureBar"></div>
         </div>
@@ -222,7 +273,7 @@
       <!-- SIGN GUIDE -->
       <div class="panel" role="tabpanel" id="panelGuide" aria-labelledby="tabGuide" hidden>
         <p class="panel-intro">Hold a sign still for a moment and it is spoken.</p>
-        <ul id="builtinList" class="sign-grid"></ul>
+        <ul id="builtinList" class="sign-list"></ul>
       </div>
 
       <!-- VOICE + SENTENCE -->
@@ -239,14 +290,14 @@
           <h3>Sentence</h3>
           <p id="sentenceText" class="sentence" aria-live="polite">Your signs will collect here.</p>
           <div class="btn-row">
-            <button type="button" id="btnSpeakAll" class="btn-primary">Speak sentence</button>
-            <button type="button" id="btnClear" class="btn-soft">Clear</button>
+            <button type="button" id="btnSpeakAll" class="btn btn-accent">Speak sentence</button>
+            <button type="button" id="btnClear" class="btn btn-ghost">Clear</button>
           </div>
         </div>
 
         <div class="group">
           <label class="field" for="voiceSelect">Voice
-            <select id="voiceSelect"><option value="">Loading voices…</option></select>
+            <select id="voiceSelect"><option value="">Loading voices</option></select>
           </label>
           <label class="field" for="rateRange">Speed <span id="rateValue" class="field-val">1.00x</span>
             <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1">
@@ -284,6 +335,5 @@
   <script src="gestures.js" defer></script>
   <script src="trainer.js" defer></script>
   <script src="app.js" defer></script>
-  <script type="module" src="hero3d.js"></script>
 </body>
 </html>
