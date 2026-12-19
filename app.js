@@ -154,6 +154,15 @@
     state.lastSpoken = text;
     var said = outText(text);
     setText(el.spokenText, said, false);
+    stopOnlineVoice();
+    var outLang = state.outLang;
+    var rate = parseFloat(el.rateRange.value) || 1;
+    // No device voice for the chosen Indian language (common on Chrome for
+    // Windows): use the online voice so the words are still said aloud.
+    if (outLang !== 'en' && !voiceForOut(outLang)) {
+      speakOnline(said, outLang, rate, hooks);
+      return;
+    }
     if (!hasTTS) {
       notice('This browser cannot speak aloud (no speech synthesis). Text is shown on screen.', true);
       if (hooks.end) hooks.end();
@@ -163,13 +172,7 @@
     synth.cancel();
     var token = {};
     currentUtterance = token;
-    var v = selectedVoice();
-    var outLang = state.outLang;
-    if (outLang !== 'en' && (!v || baseLang(v.lang) !== baseLang(outLang))) {
-      v = bestVoiceFor(outLang);
-      if (!v) warnNoVoice(outLang);
-    }
-    var rate = parseFloat(el.rateRange.value) || 1;
+    var v = outLang !== 'en' ? voiceForOut(outLang) : selectedVoice();
     var chunks = splitSpeech(said);
     var ended = false;
     var finish = function () {
@@ -248,11 +251,86 @@
   }
   function hasVoice(uri) { return state.voices.some(function (v) { return v.voiceURI === uri; }); }
 
+  /** Device voice to use for a non-English output language, or null. */
+  function voiceForOut(lang) {
+    if (!hasTTS) return null;
+    var v = selectedVoice();
+    if (v && baseLang(v.lang) === baseLang(lang)) return v;
+    return bestVoiceFor(lang);
+  }
+
+  // ---------- Online voice (fallback for languages the device can't speak) ----------
+  var currentAudio = null;
+  var onlineVoiceTold = {};
+  function stopOnlineVoice() {
+    if (!currentAudio) return;
+    var a = currentAudio;
+    currentAudio = null;
+    a.onended = a.onerror = null;
+    try { a.pause(); } catch (e) { /* ignore */ }
+  }
+  // The online voice accepts about 200 characters per request.
+  function splitShort(text) {
+    var out = [];
+    splitSpeech(text).forEach(function (chunk) {
+      while (chunk.length > 180) {
+        var cut = chunk.lastIndexOf(' ', 180);
+        if (cut < 60) cut = 180;
+        out.push(chunk.slice(0, cut).trim());
+        chunk = chunk.slice(cut).trim();
+      }
+      if (chunk) out.push(chunk);
+    });
+    return out;
+  }
+  function speakOnline(text, lang, rate, hooks) {
+    var chunks = splitShort(text);
+    var tl = baseLang(lang);
+    var started = false, done = false, i = 0;
+    var finish = function () {
+      if (done) return;
+      done = true;
+      if (currentAudio === audio) currentAudio = null;
+      el.spokenCard.classList.remove('speaking');
+      if (hooks.end) hooks.end();
+    };
+    var audio = new Audio();
+    audio.preload = 'auto';
+    currentAudio = audio;
+    var playNext = function () {
+      if (currentAudio !== audio) return;
+      if (i >= chunks.length) { finish(); return; }
+      audio.src = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' +
+        encodeURIComponent(tl) + '&q=' + encodeURIComponent(chunks[i++]);
+      audio.playbackRate = Math.max(0.6, Math.min(1.6, rate));
+      var p = audio.play();
+      if (p && p.catch) p.catch(function (err) { if (err && err.name !== 'AbortError') fail(); });
+    };
+    var fail = function () {
+      if (currentAudio !== audio) return;
+      warnNoVoice(lang);
+      finish();
+    };
+    audio.onplaying = function () {
+      if (started || currentAudio !== audio) return;
+      started = true;
+      el.spokenCard.classList.add('speaking');
+      if (hooks.start) hooks.start();
+      if (!onlineVoiceTold[lang]) {
+        onlineVoiceTold[lang] = true;
+        notice('Speaking ' + outLangName(lang) + ' with an online voice, because this device has no ' + outLangName(lang) + ' voice.', false, 6000);
+      }
+    };
+    audio.onended = playNext;
+    audio.onerror = fail;
+    playNext();
+  }
+
   var warnedNoVoice = {};
   function warnNoVoice(lang) {
     if (warnedNoVoice[lang]) return;
     warnedNoVoice[lang] = true;
-    notice('This device has no ' + outLangName(lang) + ' voice yet, so the text is shown on screen. On Windows, open this site in Microsoft Edge, or add the language under Settings > Time & language > Speech.', true, 12000);
+    notice('Could not play the ' + outLangName(lang) + ' voice. Check your internet. Or, on Windows, open this site in Microsoft Edge, or add the language under Settings > Time & language > Speech.', true, 12000);
   }
   function outLangName(lang) {
     var opt = Array.prototype.filter.call(el.outLangSelect.options, function (o) { return o.value === lang; })[0];
@@ -520,7 +598,7 @@
     rec.maxAlternatives = 1;
     rec.onresult = function (e) {
       // Ignore our own voice while the phone is speaking.
-      if (hasTTS && window.speechSynthesis.speaking) return;
+      if ((hasTTS && window.speechSynthesis.speaking) || currentAudio) return;
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var res = e.results[i];
@@ -761,6 +839,7 @@
     stopCamera();
     stopMic();
     if (hasTTS) window.speechSynthesis.cancel();
+    stopOnlineVoice();
     currentUtterance = null;
     el.spokenCard.classList.remove('speaking');
     stopLocation();

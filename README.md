@@ -56,7 +56,7 @@ The top bar has **Home**, one-tap **Camera** (with a flip button on phones), **M
 | Little finger up | I need the washroom |
 | Both fists | I am not feeling well |
 
-**Speak in your language:** pick English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi or Bengali from the globe menu on the Spoken Output panel. Built-in signs, Quick Speak and SOS are then spoken in that language with a matching voice (translations live in `i18n.js`; native-speaker corrections welcome). Custom signs are spoken exactly as you typed them.
+**Speak in your language:** pick English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi or Bengali from the globe menu on the Spoken Output panel. Built-in signs, Quick Speak and SOS are then spoken in that language with a matching voice (translations live in `i18n.js`; native-speaker corrections welcome). Custom signs are spoken exactly as you typed them. If the device has no voice for that language (for example Kannada in Chrome on Windows), the app uses an online voice for it, so that phrase is sent over the internet to be spoken. With an installed voice, everything stays on the device.
 
 **Voice:** the app ranks the voices installed on your device and picks the most natural one for your language (Edge "Natural" voices, Google voices, Apple Premium/Enhanced/Siri voices). On Windows, Microsoft Edge has the best natural voices, including Indian English and Hindi. You can change the voice and hear a preview under **Voice Settings**.
 
